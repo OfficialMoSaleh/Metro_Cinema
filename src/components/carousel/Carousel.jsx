@@ -1,42 +1,39 @@
-import React, {useRef, useState} from "react";
-import {
-  BsFillArrowLeftCircleFill,
-  BsFillArrowRightCircleFill,
-} from "react-icons/bs";
-import {useNavigate} from "react-router-dom";
-import {useSelector} from "react-redux";
-import {FaEye, FaHeart} from "react-icons/fa";
+import React, { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 import dayjs from "dayjs";
 
-import {useFavorites} from "../../context/FavoritesContext";
+import { useFavorites } from "../../context/FavoritesContext";
+import { useWatchLater } from "../../utils/watchLater";
 import ContentWrapper from "../contentWrapper/ContentWrapper";
 import Img from "../lazyLoadImage/img";
 import PosterFallback from "../../assets/no-poster.png";
-import CircleRating from "../circleRating/CircleRating";
-import Genres from "../genres/Genres";
+import { MiniSpinner } from "../avata/Avata";
 import "./style.scss";
-import Avata from "../avata/Avata";
 
-const Carousel = ({data, loading, endpoint, title}) => {
+const Carousel = ({ data, loading, endpoint, title }) => {
   const carouselContainer = useRef();
-  const {url} = useSelector((state) => state.home);
+  const { url, genres } = useSelector((state) => state.home);
   const navigate = useNavigate();
-  const {favorites, toggleFavorite} = useFavorites();
-  const [loadingFavMap, setLoadingFavMap] = useState({}); 
+  const { favorites, toggleFavorite } = useFavorites();
+  const { isSaved: isWatchLater, toggle: toggleWatchLater } = useWatchLater();
+  const [loadingFavMap, setLoadingFavMap] = useState({});
 
   const navigation = (dir) => {
     const container = carouselContainer.current;
+    if (!container) return;
     const scrollAmount =
       dir === "left"
-        ? container.scrollLeft - (container.offsetWidth + 20)
-        : container.scrollLeft + (container.offsetWidth + 20);
+        ? container.scrollLeft - (container.offsetWidth - 100)
+        : container.scrollLeft + (container.offsetWidth - 100);
 
     container.scrollTo({
       left: scrollAmount,
       behavior: "smooth",
     });
-    };
+  };
 
   const skItem = () => {
     return (
@@ -50,40 +47,58 @@ const Carousel = ({data, loading, endpoint, title}) => {
     );
   };
 
-  const handleViewClick = (itemId, mediaType) => (e) => {
-    e.stopPropagation();
+  const handleCardClick = (itemId, mediaType) => {
     const token = Cookies.get("authToken");
-    if (token) {
-      navigate(`/${mediaType || endpoint}/${itemId}`);
-    } else {
+    if (!token) {
+      toast.error("Please login to view details and stream");
       navigate("/login");
+      return;
     }
+    navigate(`/${mediaType || endpoint || "movie"}/${itemId}`);
   };
 
-  const handleFavoriteClick = (item) => async (e) => {
+  const handleFavoriteClick = async (e, item) => {
     e.stopPropagation();
-    setLoadingFavMap((prev) => ({...prev, [item.id]: true})); 
+    const token = Cookies.get("authToken");
+    if (!token) {
+      toast.error("Please login to save to favorites");
+      navigate("/login");
+      return;
+    }
+
+    setLoadingFavMap((prev) => ({ ...prev, [item.id]: true }));
     try {
-      await toggleFavorite(item, navigate); 
+      await toggleFavorite(item, navigate);
     } catch (error) {
       console.error("Error toggling favorite:", error);
     } finally {
-      setLoadingFavMap((prev) => ({...prev, [item.id]: false})); 
+      setLoadingFavMap((prev) => ({ ...prev, [item.id]: false }));
     }
   };
 
   return (
     <div className="carousel">
       <ContentWrapper>
-        {title && <div className="carouselTitle">{title}</div>}
-        <BsFillArrowLeftCircleFill
-          className="carouselLeftNav arrow"
-          onClick={() => navigation("left")}
-        />
-        <BsFillArrowRightCircleFill
-          className="carouselRighttNav arrow"
-          onClick={() => navigation("right")}
-        />
+        <div className="carouselHeader">
+          {title && <div className="carouselTitle">{title}</div>}
+          <div className="carouselControls">
+            <button
+              className="carouselNavBtn"
+              onClick={() => navigation("left")}
+              aria-label="Previous items"
+            >
+              PREV
+            </button>
+            <button
+              className="carouselNavBtn"
+              onClick={() => navigation("right")}
+              aria-label="Next items"
+            >
+              NEXT
+            </button>
+          </div>
+        </div>
+
         {!loading ? (
           <div className="carouselItems" ref={carouselContainer}>
             {data?.map((item) => {
@@ -91,54 +106,110 @@ const Carousel = ({data, loading, endpoint, title}) => {
                 ? url.poster + item.poster_path
                 : PosterFallback;
               const isFavorite = !!favorites[item.id];
-              const isLoadingFav = !!loadingFavMap[item.id]; 
+              const isLoadingFav = !!loadingFavMap[item.id];
+              const isInLater = isWatchLater(item.id);
+              const itemMediaType = item.media_type || item.mediaType || endpoint || "movie";
+              const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
+              const releaseYear = item.release_date || item.first_air_date
+                ? dayjs(item.release_date || item.first_air_date).format("YYYY")
+                : null;
+              const firstGenre = item.genre_ids?.[0] && genres?.[item.genre_ids[0]]?.name;
 
               return (
                 <div
                   key={item.id}
                   className="carouselItem"
-                  onClick={handleViewClick(item.id, item.media_type)}
+                  onClick={() => handleCardClick(item.id, itemMediaType)}
                 >
                   <div className="posterBlock">
                     <Img src={posterUrl} />
-                    <CircleRating rating={item.vote_average.toFixed(1)} />
-                    <Genres data={item.genre_ids.slice(0, 2)} />
-                  </div>
-                  <div className="textBlock">
-                    <div className="title-row">
-                      <span className="title">{item.title || item.name}</span>
-                      <div className="icons">
+
+                    {/* Top Badges */}
+                    <div className="topBadges">
+                      {rating && (
+                        <span className="ratingBadge">
+                          {rating}
+                        </span>
+                      )}
+                      <span className="typeBadge">
+                        {itemMediaType === "tv" ? "TV" : "MOVIE"}
+                      </span>
+                    </div>
+
+                    {/* Hover Cinema Action Layer */}
+                    <div className="cardHoverOverlay">
+                      <button
+                        className="quickWatchBtn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCardClick(item.id, itemMediaType);
+                        }}
+                      >
+                        STREAM NOW
+                      </button>
+
+                      <div className="quickActionsRow">
                         <button
-                          className="icon-btn view-btn"
-                          onClick={handleViewClick(item.id, item.media_type)}
-                          title="View Details"
-                        >
-                          <FaEye />
-                        </button>
-                        <button
-                          className={`icon-btn favorite-btn ${
-                            isFavorite ? "active" : ""
-                          }`}
-                          onClick={handleFavoriteClick(item)}
-                          title={
-                            isFavorite
-                              ? "Remove from Favorites"
-                              : "Add to Favorites"
-                          }
+                          className={`actionTextBtn fav ${isFavorite ? "active" : ""}`}
+                          onClick={(e) => handleFavoriteClick(e, item)}
+                          disabled={isLoadingFav}
+                          title={isFavorite ? "Remove from Wishlist" : "Save to Wishlist"}
                         >
                           {isLoadingFav ? (
-                            <Avata />
+                            <MiniSpinner />
+                          ) : isFavorite ? (
+                            "SAVED"
                           ) : (
-                            <FaHeart />
+                            "+ WISH"
                           )}
+                        </button>
+                        <button
+                          className={`actionTextBtn later ${isInLater ? "active" : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const token = Cookies.get("authToken");
+                            if (!token) {
+                              toast.error("Please login to save to Watch Later");
+                              navigate("/login");
+                              return;
+                            }
+                            toggleWatchLater({
+                              id: item.id,
+                              title: item.title || item.name,
+                              name: item.name || item.title,
+                              poster_path: item.poster_path,
+                              media_type: itemMediaType,
+                              vote_average: item.vote_average,
+                              release_date: item.release_date || item.first_air_date,
+                            });
+                          }}
+                          title={isInLater ? "Remove from Watch Later" : "Add to Watch Later"}
+                        >
+                          {isInLater ? "QUEUED" : "+ LATER"}
+                        </button>
+                        <button
+                          className="actionTextBtn details"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCardClick(item.id, itemMediaType);
+                          }}
+                        >
+                          INFO
                         </button>
                       </div>
                     </div>
-                    <span className="date">
-                      {dayjs(item.release_date || item.release_Date).format(
-                        "MMM D, YYYY"
-                      )}
-                    </span>
+                  </div>
+
+                  {/* Card Info Below Poster */}
+                  <div className="textBlock">
+                    <div className="title" title={item.title || item.name}>
+                      {item.title || item.name}
+                    </div>
+
+                    <div className="metaRow">
+                      {releaseYear && <span className="year">{releaseYear}</span>}
+                      {firstGenre && <span className="genreTag">{firstGenre}</span>}
+                    </div>
                   </div>
                 </div>
               );

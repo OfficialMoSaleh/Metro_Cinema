@@ -119,96 +119,132 @@
                 }
             }
 
-            .circleRating {
-                max-width: 70px;
-                background-color: var(--black2);
-
-                @include md {
-                    max-width: 90px;
-                }
-
-                .CircularProgressbar-text {
-                    fill: white;
-                }
-            }
-
-            .playbtn {
+            .cinemaActionRow {
                 display: flex;
                 align-items: center;
                 gap: 20px;
-                cursor: pointer;
+                margin-bottom: 28px;
+                flex-wrap: wrap;
 
-                svg {
-                    width: 60px;
+                .ratingCol {
+                    flex-shrink: 0;
 
-                    @include md {
-                        width: 80px;
+                    .circleRating {
+                        max-width: 66px;
+                        background-color: var(--black2);
+
+                        @include md {
+                            max-width: 74px;
+                        }
+
+                        .CircularProgressbar-text {
+                            fill: white;
+                            font-weight: 700;
+                        }
                     }
                 }
 
-                .text {
-                    font-size: 20px;
-                    transition: all 0.7s ease-in-out;
-                }
-
-                .triangle {
-                    stroke-dasharray: 240;
-                    stroke-dashoffset: 480;
-                    stroke: white;
-                    transform: translateY(0);
-                    transition: all 0.7s ease-in-out;
-                }
-
-                .circle {
-                    stroke: white;
-                    stroke-dasharray: 650;
-                    stroke-dashoffset: 1300;
-                    transition: all 0.5s ease-in-out;
-                }
-
-                &:hover {
-                    .text {
-                        color: var(--pink);
-                    }
-
-                    .triangle {
-                        stroke-dashoffset: 0;
-                        opacity: 1;
-                        stroke: var(--pink);
-                        animation: trailorPlay 0.7s ease-in-out;
-                    }
-
-                    .circle {
-                        stroke-dashoffset: 0;
-                        stroke: var(--pink);
-                    }
-                }
-            }
-
-            .row {
-                display: flex;
-                align-items: center;
-                gap: 25px;
-                margin-bottom: 25px;
-
-                .favorite-btn {
-                    background: none;
-                    border: none;
-                    width: 30px;
-                    height: 30px;
+                .buttonsCol {
                     display: flex;
                     align-items: center;
-                    justify-content: center;
-                    color: white;
-                    cursor: pointer;
-                    transition: all 0.3s ease;
+                    gap: 12px;
+                    flex-wrap: wrap;
 
-                    &:hover {
-                        opacity: 0.8;
-                    }
+                    .actionPillBtn {
+                        height: 44px;
+                        padding: 0 20px;
+                        border-radius: 25px;
+                        font-size: 13px;
+                        font-weight: 700;
+                        letter-spacing: 0.5px;
+                        cursor: pointer;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+                        outline: none;
+                        white-space: nowrap;
 
-                    &.active {
-                        color: #ff4444; // Red when favorited
+                        &:active {
+                            transform: scale(0.97);
+                        }
+
+                        // 1. Primary CTA: Watch Now
+                        &.watchNowBtn {
+                            background: var(--gradient);
+                            color: #ffffff;
+                            border: none;
+                            box-shadow: 0 4px 18px rgba(218, 47, 104, 0.45);
+
+                            &:hover {
+                                transform: translateY(-2px);
+                                box-shadow: 0 6px 22px rgba(218, 47, 104, 0.65);
+                            }
+                        }
+
+                        // 2. Secondary CTA: Watch Trailer
+                        &.trailerBtn {
+                            background: rgba(255, 255, 255, 0.08);
+                            border: 1px solid rgba(255, 255, 255, 0.2);
+                            color: #ffffff;
+                            backdrop-filter: blur(8px);
+
+                            &:hover {
+                                background: rgba(255, 255, 255, 0.16);
+                                border-color: rgba(255, 255, 255, 0.45);
+                                transform: translateY(-2px);
+                            }
+                        }
+
+                        // 3. Favorites
+                        &.favoriteBtn {
+                            background: rgba(255, 255, 255, 0.08);
+                            border: 1px solid rgba(255, 255, 255, 0.2);
+                            color: rgba(255, 255, 255, 0.88);
+                            backdrop-filter: blur(8px);
+
+                            &:hover {
+                                background: rgba(255, 255, 255, 0.16);
+                                color: #ffffff;
+                                transform: translateY(-2px);
+                            }
+
+                            &.active {
+                                background: rgba(218, 47, 104, 0.18);
+                                border-color: #da2f68;
+                                color: #ff6b8b;
+                                box-shadow: 0 0 16px rgba(218, 47, 104, 0.35);
+
+                                &:hover {
+                                    background: rgba(218, 47, 104, 0.28);
+                                }
+                            }
+                        }
+
+                        // 4. Watch Later
+                        &.watchLaterBtn {
+                            background: rgba(255, 255, 255, 0.08);
+                            border: 1px solid rgba(255, 255, 255, 0.2);
+                            color: rgba(255, 255, 255, 0.88);
+                            backdrop-filter: blur(8px);
+
+                            &:hover {
+                                background: rgba(255, 255, 255, 0.16);
+                                color: #ffffff;
+                                transform: translateY(-2px);
+                            }
+
+                            &.active {
+                                background: rgba(4, 197, 230, 0.18);
+                                border-color: #04c5e6;
+                                color: #04c5e6;
+                                box-shadow: 0 0 16px rgba(4, 197, 230, 0.35);
+
+                                &:hover {
+                                    background: rgba(4, 197, 230, 0.28);
+                                }
+                            }
+                        }
                     }
                 }
             }

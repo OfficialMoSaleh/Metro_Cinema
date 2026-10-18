@@ -8,6 +8,7 @@ import { fetchDataFromApi } from "../../utils/api";
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
 import MovieCard from "../../components/movieCard/MovieCard";
 import Spinner from "../../components/spinner/Spinner";
+import { MovieGridSkeleton } from "../../components/skeleton/MovieCardSkeleton";
 
 
 const SearchResult = () => {
@@ -50,7 +51,11 @@ const SearchResult = () => {
 
     return (
         <div className="searchResultsPage">
-            {loading && <Spinner initial={true} />}
+            {loading && (
+                <ContentWrapper>
+                    <MovieGridSkeleton count={10} />
+                </ContentWrapper>
+            )}
             {!loading && (
                 <ContentWrapper>
                     {data?.results?.length > 0 ? (

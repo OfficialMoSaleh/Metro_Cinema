@@ -1,0 +1,235 @@
+@import "../../../mixins.scss";
+
+.personPage {
+  min-height: 90vh;
+  padding: 100px 0 60px;
+  background-color: var(--black);
+
+  .personHeroCard {
+    background: rgba(10, 25, 48, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    margin-bottom: 40px;
+
+    @include md {
+      flex-direction: row;
+      align-items: flex-start;
+      padding: 36px 40px;
+      gap: 36px;
+    }
+
+    .personPoster {
+      width: 160px;
+      aspect-ratio: 1 / 1.45;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020c1b;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+      margin: 0 auto;
+
+      @include md {
+        width: 220px;
+        margin: 0;
+      }
+
+      .lazy-load-image-background {
+        width: 100%;
+        height: 100%;
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+    }
+
+    .personInfo {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      .deptBadge {
+        display: inline-block;
+        align-self: flex-start;
+        background: rgba(248, 158, 0, 0.15);
+        color: var(--orange);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        padding: 4px 12px;
+        border-radius: 4px;
+      }
+
+      .personName {
+        color: #fff;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.2;
+
+        @include md {
+          font-size: 36px;
+        }
+      }
+
+      .personFacts {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 4px;
+
+        .factItem {
+          font-size: 13px;
+          display: flex;
+          gap: 8px;
+
+          .factLabel {
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 700;
+          }
+
+          .factValue {
+            color: rgba(255, 255, 255, 0.9);
+          }
+        }
+      }
+
+      .bioSection {
+        margin-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 14px;
+
+        .bioTitle {
+          color: rgba(255, 255, 255, 0.6);
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          margin-bottom: 8px;
+        }
+
+        .bioText {
+          color: rgba(255, 255, 255, 0.75);
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .readMoreBtn {
+          background: none;
+          border: none;
+          color: var(--orange);
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 1px;
+          margin-top: 8px;
+          cursor: pointer;
+          padding: 0;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+
+  .personHeroSkeleton {
+    width: 100%;
+    height: 320px;
+    border-radius: 20px;
+    margin-bottom: 40px;
+  }
+
+  .filmographySection {
+    .sectionHeader {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+
+      @include md {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .titleArea {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        h2 {
+          color: #fff;
+          font-size: 22px;
+          font-weight: 700;
+
+          @include md {
+            font-size: 26px;
+          }
+        }
+
+        .worksCount {
+          background: rgba(255, 255, 255, 0.08);
+          color: rgba(255, 255, 255, 0.6);
+          font-size: 12px;
+          font-weight: 700;
+          padding: 3px 10px;
+          border-radius: 12px;
+        }
+      }
+
+      .filterTabs {
+        display: flex;
+        gap: 8px;
+
+        .tabBtn {
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          color: rgba(255, 255, 255, 0.75);
+          padding: 7px 16px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+          }
+
+          &.active {
+            background: var(--gradient);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(248, 158, 0, 0.35);
+          }
+        }
+      }
+    }
+
+    .worksGrid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+
+      @include md {
+        gap: 20px;
+      }
+    }
+
+    .noWorks {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 15px;
+    }
+  }
+}

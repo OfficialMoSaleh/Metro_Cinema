@@ -1,52 +1,71 @@
 import React from "react";
-import {
-    FaFacebookF,
-    FaInstagram,
-    FaTwitter,
-    FaLinkedin,
-} from "react-icons/fa";
-
+import { Link } from "react-router-dom";
 import ContentWrapper from "../contentWrapper/ContentWrapper";
-
 import "./style.scss";
 
 const Footer = () => {
-    return (
-        <footer className="footer">
-            <ContentWrapper>
-                <ul className="menuItems">
-                    <li className="menuItem">Terms Of Use</li>
-                    <li className="menuItem">Privacy-Policy</li>
-                    <li className="menuItem">About</li>
-                    <li className="menuItem">Blog</li>
-                    <li className="menuItem">FAQ</li>
-                </ul>
-                <div className="infoText">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                    do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    Duis aute irure dolor in reprehenderit in voluptate velit
-                    esse cillum dolore eu fugiat nulla pariatur.
-                </div>
-                <div className="socialIcons">
-                    <span className="icon">
-                        <FaFacebookF />
-                    </span>
-                    <span className="icon">
-                        <FaInstagram />
-                    </span>
-                    <span className="icon">
-                        <FaTwitter />
-                    </span>
-                    <span className="icon">
-                        <FaLinkedin />
-                    </span>
-                </div>
-            <p className="copy">All copy right reserved. eLSaleh&copy;</p>
-            </ContentWrapper>
-        </footer>
-    );
+  return (
+    <footer className="footer">
+      <ContentWrapper>
+        <div className="footerTop">
+          <div className="footerBrand">
+            <span className="brandBadge">METRO CINEMA</span>
+            <p className="brandDesc">
+              Your ultimate streaming destination for discovering trending movies, binge-worthy TV series, and tracking your personal cinema watchlist with high-speed streaming playback.
+            </p>
+          </div>
+
+          <div className="footerNav">
+            <div className="footerCol">
+              <h4>Explore</h4>
+              <ul>
+                <li><Link to="/explore/movie">Movies</Link></li>
+                <li><Link to="/explore/tv">TV Shows</Link></li>
+                <li><Link to="/">Trending Now</Link></li>
+              </ul>
+            </div>
+
+            <div className="footerCol">
+              <h4>My Space</h4>
+              <ul>
+                <li><Link to="/wishlist">My Wishlist</Link></li>
+                <li><Link to="/profile">Profile & History</Link></li>
+                <li><Link to="/login">Account Access</Link></li>
+              </ul>
+            </div>
+
+            <div className="footerCol">
+              <h4>Connect</h4>
+              <div className="socialTextPills">
+                <a href="https://github.com" target="_blank" rel="noreferrer" className="pill">
+                  GITHUB
+                </a>
+                <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="pill">
+                  LINKEDIN
+                </a>
+                <a href="https://twitter.com" target="_blank" rel="noreferrer" className="pill">
+                  TWITTER
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="footerBottom">
+          <p className="copyText">
+            &copy; 2026 <strong>Metro Cinema</strong>. Designed & Developed by Mohamed Saleh. All rights reserved.
+          </p>
+          <div className="legalLinks">
+            <span>Terms of Service</span>
+            <span>&bull;</span>
+            <span>Privacy Policy</span>
+            <span>&bull;</span>
+            <span>DMCA</span>
+          </div>
+        </div>
+      </ContentWrapper>
+    </footer>
+  );
 };
 
 export default Footer;

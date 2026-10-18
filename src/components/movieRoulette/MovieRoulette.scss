@@ -1,0 +1,375 @@
+@import "../../../mixins.scss";
+
+.rouletteModalBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.25s ease forwards;
+
+  .rouletteModalContainer {
+    background: rgba(4, 21, 45, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8);
+    width: 100%;
+    max-width: 620px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    overflow-y: auto;
+    backdrop-filter: blur(25px);
+
+    @include md {
+      padding: 36px;
+    }
+  }
+
+  .rouletteHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    .titleArea {
+      .rouletteBadge {
+        background: rgba(248, 158, 0, 0.15);
+        color: var(--orange);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        padding: 3px 10px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-bottom: 8px;
+      }
+
+      h2 {
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 6px;
+
+        @include md {
+          font-size: 26px;
+        }
+      }
+
+      .subtitle {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+    }
+
+    .closeModalBtn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+    }
+  }
+
+  .rouletteControls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .sectionLabel {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.5px;
+    }
+
+    .typeSelector {
+      display: flex;
+      gap: 10px;
+
+      .typeBtn {
+        flex: 1;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.8);
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        &.active {
+          background: var(--gradient);
+          color: #fff;
+          border-color: transparent;
+          box-shadow: 0 4px 15px rgba(248, 158, 0, 0.3);
+        }
+      }
+    }
+
+    .moodsGrid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+
+      @include md {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .moodCard {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 14px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.08);
+          border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        &.active {
+          border-color: var(--orange);
+          background: rgba(248, 158, 0, 0.12);
+          box-shadow: 0 0 15px rgba(248, 158, 0, 0.25);
+
+          .moodLabel {
+            color: var(--orange);
+          }
+        }
+
+        .moodLabel {
+          color: #fff;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.5px;
+        }
+
+        .moodDesc {
+          color: rgba(255, 255, 255, 0.5);
+          font-size: 11px;
+        }
+      }
+    }
+
+    .spinActionBtn {
+      margin-top: 10px;
+      width: 100%;
+      background: var(--gradient);
+      color: #fff;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 25px rgba(248, 158, 0, 0.4);
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(218, 47, 104, 0.55);
+      }
+    }
+  }
+
+  .spinningState {
+    text-align: center;
+    padding: 60px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .spinRadar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid rgba(248, 158, 0, 0.2);
+      border-top-color: var(--orange);
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      font-size: 18px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13px;
+    }
+  }
+
+  .pickedResultCard {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    animation: fadeIn 0.3s ease forwards;
+
+    @include md {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .resultPoster {
+      width: 140px;
+      aspect-ratio: 1 / 1.5;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      background: #020c1b;
+      flex-shrink: 0;
+      margin: 0 auto;
+
+      @include md {
+        width: 170px;
+        margin: 0;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .resultRating {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid rgba(248, 158, 0, 0.6);
+        color: var(--orange);
+        font-size: 12px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 6px;
+      }
+    }
+
+    .resultDetails {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      .matchTag {
+        color: var(--orange);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+
+      .resultTitle {
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .resultMeta {
+        display: flex;
+        gap: 8px;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 13px;
+
+        .uppercase {
+          text-transform: uppercase;
+        }
+      }
+
+      .resultOverview {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 13px;
+        line-height: 1.5;
+        @include ellipsis(4);
+      }
+
+      .resultActions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+
+        .watchPickedBtn {
+          flex: 1;
+          background: var(--gradient);
+          color: #fff;
+          border: none;
+          padding: 12px;
+          border-radius: 8px;
+          font-size: 13px;
+          font-weight: 800;
+          letter-spacing: 0.5px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 18px rgba(248, 158, 0, 0.4);
+          }
+        }
+
+        .spinAgainBtn {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          color: rgba(255, 255, 255, 0.85);
+          padding: 12px 18px;
+          border-radius: 8px;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

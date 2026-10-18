@@ -2,8 +2,10 @@ import React, {useState} from "react";
 import {useParams, useNavigate} from "react-router-dom";
 import {useSelector} from "react-redux";
 import dayjs from "dayjs";
-import {FaHeart} from "react-icons/fa";
+import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 import {useFavorites} from "../../../context/FavoritesContext";
+import {useWatchLater} from "../../../utils/watchLater";
 
 import "./style.scss";
 import ContentWrapper from "../../../components/contentWrapper/ContentWrapper.jsx";
@@ -12,9 +14,7 @@ import Genres from "../../../components/genres/Genres";
 import CircleRating from "../../../components/circleRating/CircleRating";
 import Img from "../../../components/lazyLoadImage/img.jsx";
 import PosterFallback from "../../../assets/no-poster.png";
-import {PlayIcon} from "../Playbtn";
 import VideoPopup from "../../../components/videoPopup/VideoPopup";
-import Avata from "../../../components/avata/Avata.jsx";
 
 const DetailsBanner = ({video, crew}) => {
   const [show, setShow] = useState(false);
@@ -25,6 +25,7 @@ const DetailsBanner = ({video, crew}) => {
   const {data, loading} = useFetch(`/${mediaType}/${id}`);
   const {url} = useSelector((state) => state.home);
   const {favorites, toggleFavorite} = useFavorites();
+  const {isSaved: isWatchLater, toggle: toggleWatchLater} = useWatchLater();
   const navigate = useNavigate();
 
   const _genres = data?.genres?.map((g) => g.id);
@@ -39,15 +40,32 @@ const DetailsBanner = ({video, crew}) => {
     return `${hours}h${minutes > 0 ? ` ${minutes}m` : ""}`;
   };
 
+  const handleWatchNowClick = () => {
+    const token = Cookies.get("authToken");
+    if (!token) {
+      toast.error("Please login to stream titles");
+      navigate("/login");
+      return;
+    }
+    const player = document.getElementById("stream-player");
+    player?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const handleFavoriteClick = async (e) => {
     e.stopPropagation();
+    const token = Cookies.get("authToken");
+    if (!token) {
+      toast.error("Please login to save to favorites");
+      navigate("/login");
+      return;
+    }
     setIsLoadingFav(true); 
     try {
       await toggleFavorite(
         {
           id: data.id,
-          title: data.title,
-          name: data.name,
+          title: data.title || data.name,
+          name: data.name || data.title,
           poster_path: data.poster_path,
           media_type: mediaType,
         },
@@ -61,6 +79,28 @@ const DetailsBanner = ({video, crew}) => {
   };
 
   const isFavorite = !!favorites[data?.id];
+  const isInWatchLater = isWatchLater(data?.id);
+
+  const handleWatchLaterToggle = (e) => {
+    e.stopPropagation();
+    const token = Cookies.get("authToken");
+    if (!token) {
+      toast.error("Please login to save to Watch Later");
+      navigate("/login");
+      return;
+    }
+    if (!data) return;
+    toggleWatchLater({
+      id: data.id,
+      title: data.title || data.name,
+      name: data.name || data.title,
+      poster_path: data.poster_path,
+      backdrop_path: data.backdrop_path,
+      media_type: mediaType,
+      vote_average: data.vote_average,
+      release_date: data.release_date || data.first_air_date,
+    });
+  };
 
   return (
     <div className="detailsBanner">
@@ -94,33 +134,60 @@ const DetailsBanner = ({video, crew}) => {
 
                     <Genres data={_genres} />
 
-                    <div className="row">
-                      <CircleRating rating={data.vote_average?.toFixed(1)} />
-                      <div
-                        className="playbtn"
-                        onClick={() => {
-                          setShow(true);
-                          setVideoId(video?.key);
-                        }}
-                      >
-                        <PlayIcon />
-                        <span className="text">Watch Trailer</span>
+                    <div className="cinemaActionRow">
+                      <div className="ratingCol">
+                        <CircleRating rating={data.vote_average?.toFixed(1)} />
                       </div>
-                      <button
-                        className={`favorite-btn ${isFavorite ? "active" : ""}`}
-                        onClick={handleFavoriteClick}
-                        title={
-                          isFavorite
-                            ? "Remove from Favorites"
-                            : "Add to Favorites"
-                        }
-                      >
-                        {isLoadingFav ? (
-                          <Avata />
-                        ) : (
-                          <FaHeart size={24} />
+
+                      <div className="buttonsCol">
+                        <button
+                          className="actionPillBtn watchNowBtn"
+                          onClick={handleWatchNowClick}
+                        >
+                          Watch Now
+                        </button>
+
+                        {video?.key && (
+                          <button
+                            className="actionPillBtn trailerBtn"
+                            onClick={() => {
+                              setShow(true);
+                              setVideoId(video?.key);
+                            }}
+                          >
+                            Watch Trailer
+                          </button>
                         )}
-                      </button>
+
+                        <button
+                          className={`actionPillBtn favoriteBtn ${isFavorite ? "active" : ""}`}
+                          onClick={handleFavoriteClick}
+                          disabled={isLoadingFav}
+                          title={
+                            isFavorite
+                              ? "Remove from Favorites"
+                              : "Save to Favorites"
+                          }
+                        >
+                          {isLoadingFav
+                            ? "Saving..."
+                            : isFavorite
+                            ? "In Favorites"
+                            : "+ Favorites"}
+                        </button>
+
+                        <button
+                          className={`actionPillBtn watchLaterBtn ${isInWatchLater ? "active" : ""}`}
+                          onClick={handleWatchLaterToggle}
+                          title={
+                            isInWatchLater
+                              ? "Remove from Watch Later"
+                              : "Save to Watch Later"
+                          }
+                        >
+                          {isInWatchLater ? "In Later" : "+ Watch Later"}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="overview">

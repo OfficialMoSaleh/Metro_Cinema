@@ -1,0 +1,22 @@
+{
+  "short_name": "Metro Cinema",
+  "name": "Metro Cinema - Movies & TV Series",
+  "description": "Explore, track and stream your favorite movies and TV shows on Metro Cinema.",
+  "icons": [
+    {
+      "src": "/2-removebg-preview.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/2-removebg-preview.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#04152d",
+  "theme_color": "#f89e00",
+  "display": "standalone",
+  "orientation": "portrait"
+}

@@ -7,4 +7,5 @@ const Avata = () => {
  );
 };
 
+export const MiniSpinner = Avata;
 export default Avata;

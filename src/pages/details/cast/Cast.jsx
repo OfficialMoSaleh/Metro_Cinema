@@ -1,5 +1,6 @@
 import React from "react";
-import {useSelector} from "react-redux";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import "./style.scss";
 
@@ -7,8 +8,9 @@ import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
 import Img from "../../../components/lazyLoadImage/img";
 import avatar from "../../../assets/avatar.png";
 
-const Cast = ({data, loading}) => {
-  const {url} = useSelector((state) => state.home);
+const Cast = ({ data, loading }) => {
+  const { url } = useSelector((state) => state.home);
+  const navigate = useNavigate();
 
   const skeleton = () => {
     return (
@@ -30,7 +32,12 @@ const Cast = ({data, loading}) => {
                 ? url.profile + item.profile_path
                 : avatar;
               return (
-                <div key={item.id} className="listItem">
+                <div
+                  key={item.id}
+                  className="listItem clickable"
+                  onClick={() => navigate(`/person/${item.id}`)}
+                  title={`View ${item.name}'s filmography`}
+                >
                   <div className="profileImg">
                     <Img src={imgUrl} />
                   </div>

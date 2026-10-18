@@ -1,6 +1,6 @@
-import React, {useEffect, useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
-import {AiFillEye, AiFillEyeInvisible} from "react-icons/ai";
+// src/pages/register/Register.jsx
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   getAuth,
   createUserWithEmailAndPassword,
@@ -9,13 +9,14 @@ import {
   updateProfile,
 } from "firebase/auth";
 import Cookies from "js-cookie";
-import Avata from "../../components/avata/Avata";
-import {app} from "../../firebase";
-import "./style.scss";
+import { MiniSpinner } from "../../components/avata/Avata";
+import { app } from "../../firebase";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import useFetch from "../../hooks/useFetch";
 import Img from "../../components/lazyLoadImage/img";
+import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
+import "./style.scss";
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -29,13 +30,12 @@ const Register = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
-  const [background, setBackground] = useState(""); // Added for backdrop
-  const {url} = useSelector((state) => state.home);
-  const {data, loading} = useFetch("/movie/upcoming");
+  const [background, setBackground] = useState("");
+  const { url } = useSelector((state) => state.home);
+  const { data, loading } = useFetch("/movie/upcoming");
   const auth = getAuth(app);
   const googleProvider = new GoogleAuthProvider();
 
-  // Set random backdrop background like HeroBanner
   useEffect(() => {
     if (data?.results?.length > 0) {
       const randomIndex = Math.floor(Math.random() * data.results.length);
@@ -50,8 +50,8 @@ const Register = () => {
     }
   }, [data, url.backdrop]);
 
-  const handleChange = ({target: {id, value}}) => {
-    setFormData((prev) => ({...prev, [id]: value}));
+  const handleChange = ({ target: { id, value } }) => {
+    setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
   const handleEmailSignUp = async (e) => {
@@ -60,28 +60,27 @@ const Register = () => {
     setError(null);
 
     try {
-      const {email, password, firstName, lastName} = formData;
+      const { email, password, firstName, lastName } = formData;
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email,
         password
       );
 
-      // Use the updateProfile function instead of user.updateProfile
+      const displayName = `${firstName} ${lastName}`.trim();
       await updateProfile(userCredential.user, {
-        displayName: `${firstName} ${lastName}`,
+        displayName: displayName,
       });
 
-      // Store user data in cookies
       const token = await userCredential.user.getIdToken();
-      Cookies.set("authToken", token, {expires: 7});
-      Cookies.set("userName", `${firstName} ${lastName}`, {expires: 7});
-      Cookies.set("userEmail", email, {expires: 7});
+      Cookies.set("authToken", token, { expires: 7 });
+      Cookies.set("userName", displayName || "User", { expires: 7 });
+      Cookies.set("userEmail", email, { expires: 7 });
 
-      toast.success(`Welcome, ${firstName}!`);
+      toast.success("Account created successfully!");
       navigate("/");
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+      setError(err.message || "Failed to create account. Please check your data.");
     } finally {
       setEmailLoading(false);
     }
@@ -90,106 +89,129 @@ const Register = () => {
   const handleGoogleSignUp = async () => {
     setGoogleLoading(true);
     setError(null);
+
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
+
       const token = await user.getIdToken();
-      Cookies.set("authToken", token, {expires: 7});
-      Cookies.set("userName", user.displayName, {expires: 7});
-      Cookies.set("userEmail", user.email, {expires: 7});
-      toast.success(`Welcome, ${user.displayName}!`);
+      Cookies.set("authToken", token, { expires: 7 });
+      Cookies.set("userName", user.displayName || "User", { expires: 7 });
+      Cookies.set("userEmail", user.email, { expires: 7 });
+
+      toast.success(`Welcome, ${user.displayName || "User"}!`);
       navigate("/");
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+      setError(err.message || "Google sign-up failed");
     } finally {
       setGoogleLoading(false);
     }
   };
 
-  const fields = [
-    {id: "firstName", label: "First Name", type: "text"},
-    {id: "lastName", label: "Last Name", type: "text"},
-    {id: "email", label: "Email", type: "email"},
-    {id: "password", label: "Password", type: "password"},
-  ];
-
   return (
-    <div className="heroBanner register">
+    <div className="authPage registerPage">
       {!loading && background && (
         <div className="backdrop-img">
           <Img src={background} />
         </div>
       )}
-      
-      <div className="register-container">
-        <div className="register-header">
-          <h1>Create Account</h1>
-          <p className="subtitle">Join us by filling in your details</p>
-        </div>
+      <div className="opacity-layer"></div>
 
-        {error && <div className="error-message">{error}</div>}
+      <ContentWrapper>
+        <div className="authContainer">
+          <div className="authHeader">
+            <span className="authBadge">JOIN METRO CINEMA</span>
+            <h1 className="authTitle">Create Account</h1>
+            <p className="authSubtitle">Join us to discover movies and track your watchlist</p>
+          </div>
 
-        <form onSubmit={handleEmailSignUp} className="register-form">
-          {fields.map((field) => (
-            <div key={field.id} className="input-group">
-              <label htmlFor={field.id}>{field.label}</label>
-              {field.type === "password" ? (
-                <div className="password-wrapper">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    id={field.id}
-                    placeholder={`Enter your ${field.label.toLowerCase()}`}
-                    value={formData[field.id]}
-                    autoComplete="off"
-                    onChange={handleChange}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="toggle-password"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? <AiFillEye /> : <AiFillEyeInvisible />}
-                  </button>
-                </div>
-              ) : (
+          {error && <div className="authError">{error}</div>}
+
+          <form onSubmit={handleEmailSignUp} className="authForm">
+            <div className="formGroup">
+              <label>Full Name</label>
+              <div className="nameRow">
                 <input
-                  type={field.type}
-                  id={field.id}
-                  placeholder={`Enter your ${field.label.toLowerCase()}`}
-                  value={formData[field.id]}
+                  type="text"
+                  id="firstName"
+                  value={formData.firstName}
+                  placeholder="First name"
                   onChange={handleChange}
                   required
                 />
-              )}
+                <input
+                  type="text"
+                  id="lastName"
+                  value={formData.lastName}
+                  placeholder="Last name"
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
-          ))}
 
-          <button
-            type="submit"
-            className="submit-btn"
-            disabled={emailLoading || googleLoading}
-          >
-            {emailLoading ? <Avata /> : "Sign Up"}
-          </button>
-        </form>
+            <div className="formGroup">
+              <label htmlFor="email">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                value={formData.email}
+                placeholder="name@example.com"
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-        <div className="alternative-signup">
+            <div className="formGroup">
+              <label htmlFor="password">Password</label>
+              <div className="passwordWrapper">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="password"
+                  value={formData.password}
+                  autoComplete="new-password"
+                  placeholder="Create a strong password"
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="passwordToggleText"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "HIDE" : "SHOW"}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="authSubmitBtn"
+              disabled={emailLoading || googleLoading}
+            >
+              {emailLoading ? <MiniSpinner /> : "Sign Up"}
+            </button>
+          </form>
+
+          <div className="divider">
+            <span>OR</span>
+          </div>
+
           <button
             onClick={handleGoogleSignUp}
-            className="google-btn"
+            className="authGoogleBtn"
             disabled={emailLoading || googleLoading}
           >
-            {googleLoading ? <Avata /> : "Sign Up with Google"}
+            {googleLoading ? <MiniSpinner /> : "Continue with Google"}
           </button>
-        </div>
 
-        <div className="register-footer">
-          <p>
-            Already have an account? <Link to="/login">Sign In</Link>
-          </p>
+          <div className="authFooter">
+            <p>
+              Already have an account? <Link to="/login">Sign In</Link>
+            </p>
+          </div>
         </div>
-      </div>
+      </ContentWrapper>
     </div>
   );
 };

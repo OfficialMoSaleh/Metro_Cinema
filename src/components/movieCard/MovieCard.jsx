@@ -1,85 +1,145 @@
-import React, {useState} from "react";
+import React, { useState } from "react";
 import dayjs from "dayjs";
-import {useNavigate} from "react-router-dom";
-import {useSelector} from "react-redux";
-import {FaEye, FaHeart} from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import Cookies from "js-cookie";
-import {useFavorites} from "../../context/FavoritesContext";
-import "./style.scss";
+import toast from "react-hot-toast";
+import { useFavorites } from "../../context/FavoritesContext";
+import { useWatchLater } from "../../utils/watchLater";
 import Img from "../lazyLoadImage/img";
-import CircleRating from "../circleRating/CircleRating";
-import Genres from "../genres/Genres";
 import PosterFallback from "../../assets/no-poster.png";
-import Avata from "../avata/Avata";
+import { MiniSpinner } from "../avata/Avata";
+import "./style.scss";
 
-const MovieCard = ({data, fromSearch, mediaType}) => {
-  const {url} = useSelector((state) => state.home);
+const MovieCard = ({ data, fromSearch, mediaType }) => {
+  const { url, genres } = useSelector((state) => state.home);
   const navigate = useNavigate();
-  const {favorites, toggleFavorite} = useFavorites();
-  const [isLoadingFav, setIsLoadingFav] = useState(false); // Local loading state
+  const { favorites, toggleFavorite } = useFavorites();
+  const { isSaved: isWatchLater, toggle: toggleWatchLater } = useWatchLater();
+  const [isLoadingFav, setIsLoadingFav] = useState(false);
 
   const posterUrl = data.poster_path
     ? url.poster + data.poster_path
     : PosterFallback;
 
-  const handleViewClick = (e) => {
+  const targetMediaType = data.media_type || mediaType || "movie";
+
+  const handleCardClick = (e) => {
     e.stopPropagation();
     const token = Cookies.get("authToken");
-    if (token) {
-      navigate(`/${data.media_type || mediaType}/${data.id}`);
-    } else {
+    if (!token) {
+      toast.error("Please login to view details and stream");
       navigate("/login");
+      return;
     }
+    navigate(`/${targetMediaType}/${data.id}`);
   };
 
   const handleFavoriteClick = async (e) => {
     e.stopPropagation();
-    setIsLoadingFav(true); 
+    const token = Cookies.get("authToken");
+    if (!token) {
+      toast.error("Please login to save to favorites");
+      navigate("/login");
+      return;
+    }
+
+    setIsLoadingFav(true);
     try {
-      await toggleFavorite(data, navigate); 
+      await toggleFavorite(data, navigate);
     } catch (error) {
       console.error("Error toggling favorite:", error);
     } finally {
-      setIsLoadingFav(false); 
+      setIsLoadingFav(false);
     }
   };
 
+  const isInLater = isWatchLater(data.id);
+
+  const handleWatchLaterClick = (e) => {
+    e.stopPropagation();
+    const token = Cookies.get("authToken");
+    if (!token) {
+      toast.error("Please login to save to Watch Later");
+      navigate("/login");
+      return;
+    }
+    toggleWatchLater({
+      id: data.id,
+      title: data.title || data.name,
+      name: data.name || data.title,
+      poster_path: data.poster_path,
+      media_type: targetMediaType,
+      vote_average: data.vote_average,
+      release_date: data.release_date || data.first_air_date,
+    });
+  };
+
   const isFavorite = !!favorites[data.id];
+  const rating = data.vote_average ? data.vote_average.toFixed(1) : null;
+  const releaseYear = data.release_date || data.first_air_date
+    ? dayjs(data.release_date || data.first_air_date).format("YYYY")
+    : null;
+  const firstGenre = data.genre_ids?.[0] && genres?.[data.genre_ids[0]]?.name;
 
   return (
-    <div className="movieCard" onClick={handleViewClick}>
+    <div className="movieCard" onClick={handleCardClick}>
       <div className="posterBlock">
         <Img className="posterImg" src={posterUrl} />
-        {!fromSearch && (
-          <React.Fragment>
-            <CircleRating rating={data.vote_average.toFixed(1)} />
-            <Genres data={data.genre_ids.slice(0, 2)} />
-          </React.Fragment>
-        )}
-      </div>
-      <div className="textBlock">
-        <div className="title-row">
-          <span className="title">{data.title || data.name}</span>
-          <div className="icons">
+
+        {/* Top Badges */}
+        <div className="topBadges">
+          {rating && (
+            <span className="ratingBadge">{rating}</span>
+          )}
+          <span className="typeBadge">
+            {targetMediaType === "tv" ? "TV" : "MOVIE"}
+          </span>
+        </div>
+
+        {/* Hover Action Overlay */}
+        <div className="cardHoverOverlay">
+          <button
+            className="quickWatchBtn"
+            onClick={handleCardClick}
+          >
+            STREAM NOW
+          </button>
+
+          <div className="quickActionsRow">
             <button
-              className="icon-btn view-btn"
-              onClick={handleViewClick}
-              title="View Details"
+              className={`actionTextBtn fav ${isFavorite ? "active" : ""}`}
+              onClick={handleFavoriteClick}
+              disabled={isLoadingFav}
+              title={isFavorite ? "Remove from Wishlist" : "Save to Wishlist"}
             >
-              <FaEye />
+              {isLoadingFav ? <MiniSpinner /> : isFavorite ? "SAVED" : "+ WISH"}
             </button>
             <button
-              className={`icon-btn favorite-btn ${isFavorite ? "active" : ""}`}
-              onClick={handleFavoriteClick}
-              title={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+              className={`actionTextBtn later ${isInLater ? "active" : ""}`}
+              onClick={handleWatchLaterClick}
+              title={isInLater ? "Remove from Watch Later" : "Add to Watch Later"}
             >
-              {isLoadingFav ? <Avata /> : <FaHeart />}
+              {isInLater ? "QUEUED" : "+ LATER"}
+            </button>
+            <button
+              className="actionTextBtn details"
+              onClick={handleCardClick}
+            >
+              INFO
             </button>
           </div>
         </div>
-        <span className="date">
-          {dayjs(data.release_date).format("MMM D, YYYY")}
-        </span>
+      </div>
+
+      <div className="textBlock">
+        <div className="title" title={data.title || data.name}>
+          {data.title || data.name}
+        </div>
+        <div className="metaRow">
+          {releaseYear && <span className="year">{releaseYear}</span>}
+          {firstGenre && <span className="genreTag">{firstGenre}</span>}
+        </div>
       </div>
     </div>
   );

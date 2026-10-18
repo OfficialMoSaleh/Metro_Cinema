@@ -16,7 +16,10 @@ import Explore from "./pages/explore/Explore";
 import PageNotFound from "./pages/404/pageNotFound";
 import {FavoritesProvider} from "./context/FavoritesContext"; // Add FavoritesProvider
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
-import WhishList from "./pages/Whish List/WhishList";
+import Wishlist from "./pages/wishlist/Wishlist";
+import Profile from "./pages/profile/Profile";
+import Person from "./pages/person/Person";
+import WatchLater from "./pages/watchLater/WatchLater";
 
 function App() {
   const dispatch = useDispatch();
@@ -67,7 +70,11 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/whish-list" element={<WhishList />} />
+          <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/whish-list" element={<Wishlist />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/person/:id" element={<Person />} />
+          <Route path="/watch-later" element={<WatchLater />} />
 
           <Route path="*" element={<PageNotFound />} />
         </Routes>

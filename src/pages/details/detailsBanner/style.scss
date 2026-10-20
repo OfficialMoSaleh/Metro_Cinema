@@ -245,6 +245,21 @@
                                 }
                             }
                         }
+
+                        // 5. Share & Mobile QR
+                        &.shareBtn {
+                            background: rgba(248, 158, 0, 0.12);
+                            border: 1px solid rgba(248, 158, 0, 0.4);
+                            color: var(--orange);
+                            backdrop-filter: blur(8px);
+
+                            &:hover {
+                                background: var(--orange);
+                                color: #020c1b;
+                                transform: translateY(-2px);
+                                box-shadow: 0 4px 18px rgba(248, 158, 0, 0.4);
+                            }
+                        }
                     }
                 }
             }

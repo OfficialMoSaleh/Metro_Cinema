@@ -12,10 +12,12 @@ import Img from "../../components/lazyLoadImage/img";
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
 import PosterFallback from "../../assets/no-poster.png";
 import { useFavorites } from "../../context/FavoritesContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { MovieGridSkeleton } from "../../components/skeleton/MovieCardSkeleton";
 import "./Wishlist.scss";
 
 const Wishlist = () => {
+  const { isAr } = useLanguage();
   const { toggleFavorite } = useFavorites();
   const { url } = useSelector((state) => state.home);
   const navigate = useNavigate();
@@ -104,16 +106,18 @@ const Wishlist = () => {
       <ContentWrapper>
         <div className="pageHeader">
           <div className="headerLeft">
-            <span className="accentTag">FAVORITES</span>
-            <h1 className="pageTitle">My Wishlist</h1>
+            <span className="accentTag">{isAr ? "المفضلة" : "FAVORITES"}</span>
+            <h1 className="pageTitle">{isAr ? "أعمالي المفضلة" : "My Wishlist"}</h1>
             <p className="pageSubtitle">
-              Your handpicked cinema collection — all your favorite movies and series in one place.
+              {isAr
+                ? "مجموعتك السينمائية المختارة — جميع أفلامك ومسلسلاتك المفضلة المحفوظة في مكان واحد."
+                : "Your handpicked cinema collection — all your favorite movies and series in one place."}
             </p>
           </div>
           {!loading && favoriteMovies.length > 0 && (
             <div className="headerRight">
               <span className="countBadge">
-                {favoriteMovies.length} {favoriteMovies.length === 1 ? "title saved" : "titles saved"}
+                {favoriteMovies.length} {isAr ? "عملاً محفوظاً" : (favoriteMovies.length === 1 ? "title saved" : "titles saved")}
               </span>
             </div>
           )}
@@ -156,7 +160,7 @@ const Wishlist = () => {
                         className="playBtn"
                         onClick={() => handleCardClick(movie)}
                       >
-                        STREAM NOW
+                        {isAr ? "مشاهدة الآن" : "STREAM NOW"}
                       </button>
                     </div>
                   </div>
@@ -169,8 +173,8 @@ const Wishlist = () => {
                       {year && <span className="year">{year}</span>}
                       <span className="addedDate">
                         {movie.addedAt
-                          ? `Added ${dayjs(movie.addedAt).format("MMM D")}`
-                          : "Saved"}
+                          ? (isAr ? `أضيف ${dayjs(movie.addedAt).format("D MMM")}` : `Added ${dayjs(movie.addedAt).format("MMM D")}`)
+                          : (isAr ? "محفوظ" : "Saved")}
                       </span>
                     </div>
 
@@ -179,14 +183,14 @@ const Wishlist = () => {
                         className="actionBtn playAction"
                         onClick={() => handleCardClick(movie)}
                       >
-                        Play
+                        {isAr ? "تشغيل" : "Play"}
                       </button>
                       <button
                         className="actionBtn removeAction"
                         onClick={handleRemoveFavorite(movie)}
                         disabled={isRemoving}
                       >
-                        {isRemoving ? "Removing..." : "Remove"}
+                        {isRemoving ? (isAr ? "جاري الحذف..." : "Removing...") : (isAr ? "حذف" : "Remove")}
                       </button>
                     </div>
                   </div>
@@ -196,23 +200,25 @@ const Wishlist = () => {
           </div>
         ) : (
           <div className="emptyState">
-            <div className="emptyQueueTag">WISHLIST IS EMPTY</div>
-            <h2 className="emptyTitle">Your wishlist is currently empty</h2>
+            <div className="emptyQueueTag">{isAr ? "قائمة المفضلة فارغة" : "WISHLIST IS EMPTY"}</div>
+            <h2 className="emptyTitle">{isAr ? "لم تقم بإضافة أي أعمال للمفضلة بعد" : "Your wishlist is currently empty"}</h2>
             <p className="emptyDesc">
-              Explore our vast library of movies and TV shows and tap "+ Favorites" or the bookmark button to save them here.
+              {isAr
+                ? "تصفح مكتبة الأفلام والمسلسلات الضخمة واضغط على زر (+ المفضلة) لحفظها هنا والعودة إليها في أي وقت."
+                : "Explore our vast library of movies and TV shows and tap '+ Favorites' or the bookmark button to save them here."}
             </p>
             <div className="emptyActions">
               <button
                 className="exploreBtn primary"
                 onClick={() => navigate("/explore/movie")}
               >
-                Browse Movies
+                {isAr ? "استكشاف الأفلام" : "Browse Movies"}
               </button>
               <button
                 className="exploreBtn secondary"
                 onClick={() => navigate("/explore/tv")}
               >
-                Browse TV Shows
+                {isAr ? "استكشاف المسلسلات" : "Browse TV Shows"}
               </button>
             </div>
           </div>

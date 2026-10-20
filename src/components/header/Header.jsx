@@ -8,12 +8,15 @@ import logo from "../../assets/Black_Modern_Business_Logo-removebg-preview.png";
 import PosterFallback from "../../assets/no-poster.png";
 import toast from "react-hot-toast";
 import { useFavorites } from "../../context/FavoritesContext";
+import { useLanguage } from "../../context/LanguageContext";
+import LanguageSwitcher from "../languageSwitcher/LanguageSwitcher";
 import { fetchDataFromApi } from "../../utils/api";
 import MovieRoulette from "../movieRoulette/MovieRoulette";
 import "./style.scss";
 
 const Header = () => {
   const { setFavorites } = useFavorites();
+  const { t, isAr } = useLanguage();
   const [show, setShow] = useState("top");
   const [lastScrollY, setLastScrollY] = useState(0);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -29,6 +32,10 @@ const Header = () => {
 
   // Movie Roulette Modal state
   const [showRoulette, setShowRoulette] = useState(false);
+
+  // Search click-outside references
+  const searchBarRef = useRef(null);
+  const searchTriggerRef = useRef(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,6 +63,40 @@ const Header = () => {
     window.addEventListener("scroll", controlNavbar);
     return () => window.removeEventListener("scroll", controlNavbar);
   }, [lastScrollY, mobileMenu]);
+
+  // Close search bar on click outside or Escape key press
+  useEffect(() => {
+    const handleGlobalClick = (event) => {
+      if (
+        showSearch &&
+        searchBarRef.current &&
+        !searchBarRef.current.contains(event.target) &&
+        !searchTriggerRef.current?.contains(event.target)
+      ) {
+        setShowSearch(false);
+        setLiveResults([]);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape" && showSearch) {
+        setShowSearch(false);
+        setLiveResults([]);
+      }
+    };
+
+    if (showSearch) {
+      document.addEventListener("mousedown", handleGlobalClick);
+      document.addEventListener("touchstart", handleGlobalClick);
+      window.addEventListener("keydown", handleEscape);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleGlobalClick);
+      document.removeEventListener("touchstart", handleGlobalClick);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showSearch]);
 
   // Handle live search as user types
   const handleSearchChange = (e) => {
@@ -148,7 +189,7 @@ const Header = () => {
                 setMobileMenu(false);
               }}
             >
-              Movies
+              {t("navMovies", "Movies")}
             </li>
 
             <li
@@ -158,7 +199,7 @@ const Header = () => {
                 setMobileMenu(false);
               }}
             >
-              TV Shows
+              {t("navTV", "TV Shows")}
             </li>
 
             {isAuthenticated && (
@@ -169,7 +210,7 @@ const Header = () => {
                   setMobileMenu(false);
                 }}
               >
-                Wishlist
+                {t("navWishlist", "Wishlist")}
               </li>
             )}
 
@@ -181,7 +222,7 @@ const Header = () => {
                   setMobileMenu(false);
                 }}
               >
-                Watch Later
+                {t("navWatchLater", "Watch Later")}
               </li>
             )}
 
@@ -194,7 +235,7 @@ const Header = () => {
                   setMobileMenu(false);
                 }}
               >
-                Suggest Movie
+                {t("navSuggest", "Suggest Movie")}
               </button>
             </li>
 
@@ -206,21 +247,26 @@ const Header = () => {
                   setMobileMenu(false);
                 }}
               >
-                <span className="profilePill">Profile</span>
+                <span className="profilePill">{t("navProfile", "Profile")}</span>
               </li>
             )}
 
-            <li className="menuItem searchTrigger">
+            <li className="menuItem searchTrigger" ref={searchTriggerRef}>
               <button
                 className="searchBtn"
                 onClick={() => {
                   setMobileMenu(false);
-                  setShowSearch(true);
+                  setShowSearch(!showSearch);
                   setLiveResults([]);
                 }}
               >
-                Search
+                {t("navSearch", "Search")}
               </button>
+            </li>
+
+            {/* Language Switcher Pill */}
+            <li className="menuItem langItem">
+              <LanguageSwitcher />
             </li>
 
             <li className="out">
@@ -232,7 +278,7 @@ const Header = () => {
                     setMobileMenu(false);
                   }}
                 >
-                  Logout
+                  {t("navLogout", "Logout")}
                 </button>
               ) : (
                 <button
@@ -242,37 +288,48 @@ const Header = () => {
                     setMobileMenu(false);
                   }}
                 >
-                  Login
+                  {t("navLogin", "Login")}
                 </button>
               )}
             </li>
           </ul>
 
-          {/* Mobile Menu Text Toggle */}
-          <div className="mobileMenuToggle">
-            <button
-              className="mobileToggleBtn"
-              onClick={() => {
-                setMobileMenu(!mobileMenu);
-                setShowSearch(false);
-              }}
-            >
-              {mobileMenu ? "CLOSE" : "MENU"}
-            </button>
+          {/* Mobile Controls & Menu Toggle */}
+          <div className="mobileControls">
+            <LanguageSwitcher className="mobileLangSwitcher" />
+            <div className="mobileMenuToggle">
+              <button
+                className="mobileToggleBtn"
+                onClick={() => {
+                  setMobileMenu(!mobileMenu);
+                  setShowSearch(false);
+                }}
+              >
+                {mobileMenu ? t("close", "CLOSE") : t("menu", "MENU")}
+              </button>
+            </div>
           </div>
         </ContentWrapper>
 
-        {/* Modern Live Search & Autocomplete Overlay */}
+        {/* Modern Live Search & Autocomplete Overlay with Click-Away Backdrop */}
         {showSearch && (
-          <div className="searchBar">
-            <ContentWrapper>
-              <div className="searchInputWrapper">
-                <div className="searchInput">
+          <>
+            <div
+              className="searchBackdrop"
+              onClick={() => {
+                setShowSearch(false);
+                setLiveResults([]);
+              }}
+            />
+            <div className="searchBar" ref={searchBarRef}>
+              <ContentWrapper>
+                <div className="searchInputWrapper">
+                  <div className="searchInput">
                   <input
                     type="text"
                     autoFocus
                     value={query}
-                    placeholder="Search movies, TV shows, actors..."
+                    placeholder={t("searchPlaceholder", "Search movies, TV shows, actors...")}
                     onChange={handleSearchChange}
                     onKeyUp={searchQueryHandler}
                   />
@@ -284,7 +341,7 @@ const Header = () => {
                       setQuery("");
                     }}
                   >
-                    CLOSE
+                    {t("close", "CLOSE")}
                   </button>
                 </div>
 
@@ -292,7 +349,7 @@ const Header = () => {
                 {(liveResults.length > 0 || isSearching) && (
                   <div className="liveSearchDropdown">
                     {isSearching ? (
-                      <div className="liveSearchingState">Searching library...</div>
+                      <div className="liveSearchingState">{t("searching", "Searching library...")}</div>
                     ) : (
                       <>
                         <div className="liveResultsList">
@@ -360,7 +417,8 @@ const Header = () => {
               </div>
             </ContentWrapper>
           </div>
-        )}
+        </>
+      )}
       </header>
 
       {/* Movie Roulette Modal */}

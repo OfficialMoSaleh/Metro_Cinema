@@ -15,11 +15,15 @@ import CircleRating from "../../../components/circleRating/CircleRating";
 import Img from "../../../components/lazyLoadImage/img.jsx";
 import PosterFallback from "../../../assets/no-poster.png";
 import VideoPopup from "../../../components/videoPopup/VideoPopup";
+import ShareModal from "../../../components/shareModal/ShareModal";
+import { useLanguage } from "../../../context/LanguageContext";
 
 const DetailsBanner = ({video, crew}) => {
+  const { t, isAr } = useLanguage();
   const [show, setShow] = useState(false);
   const [videoId, setVideoId] = useState(null);
   const [isLoadingFav, setIsLoadingFav] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const {mediaType, id} = useParams();
   const {data, loading} = useFetch(`/${mediaType}/${id}`);
@@ -37,13 +41,18 @@ const DetailsBanner = ({video, crew}) => {
   const toHoursAndMinutes = (totalMinutes) => {
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
+    if (isAr) {
+      return `${hours} س${minutes > 0 ? ` و ${minutes} د` : ""}`;
+    }
     return `${hours}h${minutes > 0 ? ` ${minutes}m` : ""}`;
   };
 
   const handleWatchNowClick = () => {
     const token = Cookies.get("authToken");
     if (!token) {
-      toast.error("Please login to stream titles");
+      toast.error(
+        isAr ? "يرجى تسجيل الدخول للمشاهدة" : "Please login to stream titles"
+      );
       navigate("/login");
       return;
     }
@@ -55,7 +64,11 @@ const DetailsBanner = ({video, crew}) => {
     e.stopPropagation();
     const token = Cookies.get("authToken");
     if (!token) {
-      toast.error("Please login to save to favorites");
+      toast.error(
+        isAr
+          ? "يرجى تسجيل الدخول لحفظ الفيلم في المفضلة"
+          : "Please login to save to favorites"
+      );
       navigate("/login");
       return;
     }
@@ -85,7 +98,11 @@ const DetailsBanner = ({video, crew}) => {
     e.stopPropagation();
     const token = Cookies.get("authToken");
     if (!token) {
-      toast.error("Please login to save to Watch Later");
+      toast.error(
+        isAr
+          ? "يرجى تسجيل الدخول للحفظ في المشاهدة لاحقاً"
+          : "Please login to save to Watch Later"
+      );
       navigate("/login");
       return;
     }
@@ -144,7 +161,7 @@ const DetailsBanner = ({video, crew}) => {
                           className="actionPillBtn watchNowBtn"
                           onClick={handleWatchNowClick}
                         >
-                          Watch Now
+                          {t("detailsStreamNow", "Watch Now")}
                         </button>
 
                         {video?.key && (
@@ -155,7 +172,7 @@ const DetailsBanner = ({video, crew}) => {
                               setVideoId(video?.key);
                             }}
                           >
-                            Watch Trailer
+                            {t("detailsWatchTrailer", "Watch Trailer")}
                           </button>
                         )}
 
@@ -170,10 +187,10 @@ const DetailsBanner = ({video, crew}) => {
                           }
                         >
                           {isLoadingFav
-                            ? "Saving..."
+                            ? t("loading", "Saving...")
                             : isFavorite
-                            ? "In Favorites"
-                            : "+ Favorites"}
+                            ? t("detailsInFavorites", "In Favorites")
+                            : t("detailsSaveFavorite", "+ Favorites")}
                         </button>
 
                         <button
@@ -185,26 +202,34 @@ const DetailsBanner = ({video, crew}) => {
                               : "Save to Watch Later"
                           }
                         >
-                          {isInWatchLater ? "In Later" : "+ Watch Later"}
+                          {isInWatchLater ? t("detailsInWatchLater", "In Later") : t("detailsSaveWatchLater", "+ Watch Later")}
+                        </button>
+
+                        <button
+                          className="actionPillBtn shareBtn"
+                          onClick={() => setShowShareModal(true)}
+                          title="Share movie & scan mobile QR"
+                        >
+                          {t("detailsShare", "Share & QR")}
                         </button>
                       </div>
                     </div>
 
                     <div className="overview">
-                      <div className="heading">Overview</div>
+                      <div className="heading">{t("detailsOverview", "Overview")}</div>
                       <div className="description">{data.overview}</div>
                     </div>
 
                     <div className="info">
                       {data.status && (
                         <div className="infoItem">
-                          <span className="text bold">Status: </span>
+                          <span className="text bold">{t("detailsStatus", "Status: ")}</span>
                           <span className="text">{data.status}</span>
                         </div>
                       )}
                       {data.release_date && (
                         <div className="infoItem">
-                          <span className="text bold">Release Date: </span>
+                          <span className="text bold">{t("detailsReleaseDate", "Release Date: ")}</span>
                           <span className="text">
                             {dayjs(data.release_date).format("MMM D, YYYY")}
                           </span>
@@ -212,7 +237,7 @@ const DetailsBanner = ({video, crew}) => {
                       )}
                       {data.runtime && (
                         <div className="infoItem">
-                          <span className="text bold">Runtime: </span>
+                          <span className="text bold">{t("detailsRuntime", "Runtime: ")}</span>
                           <span className="text">
                             {toHoursAndMinutes(data.runtime)}
                           </span>
@@ -222,7 +247,7 @@ const DetailsBanner = ({video, crew}) => {
 
                     {director?.length > 0 && (
                       <div className="info">
-                        <span className="text bold">Director: </span>
+                        <span className="text bold">{t("detailsDirector", "Director: ")}</span>
                         <span className="text">
                           {director?.map((d, i) => (
                             <span key={i}>
@@ -236,7 +261,7 @@ const DetailsBanner = ({video, crew}) => {
 
                     {writer?.length > 0 && (
                       <div className="info">
-                        <span className="text bold">Writer: </span>
+                        <span className="text bold">{t("detailsWriter", "Writer: ")}</span>
                         <span className="text">
                           {writer?.map((d, i) => (
                             <span key={i}>
@@ -250,7 +275,9 @@ const DetailsBanner = ({video, crew}) => {
 
                     {data?.created_by?.length > 0 && (
                       <div className="info">
-                        <span className="text bold">Creator: </span>
+                        <span className="text bold">
+                          {isAr ? "المؤلف / المبتكر: " : "Creator: "}
+                        </span>
                         <span className="text">
                           {data?.created_by?.map((d, i) => (
                             <span key={i}>
@@ -268,6 +295,15 @@ const DetailsBanner = ({video, crew}) => {
                   setShow={setShow}
                   videoId={videoId}
                   setVideoId={setVideoId}
+                />
+                <ShareModal
+                  show={showShareModal}
+                  setShow={setShowShareModal}
+                  title={data?.name || data?.title}
+                  overview={data?.overview}
+                  poster={data?.poster_path ? url.poster + data.poster_path : PosterFallback}
+                  mediaType={mediaType}
+                  id={id}
                 />
               </ContentWrapper>
             </React.Fragment>

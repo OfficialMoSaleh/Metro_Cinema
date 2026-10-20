@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 
 import { useFavorites } from "../../context/FavoritesContext";
 import { useWatchLater } from "../../utils/watchLater";
+import { useLanguage } from "../../context/LanguageContext";
 import ContentWrapper from "../contentWrapper/ContentWrapper";
 import Img from "../lazyLoadImage/img";
 import PosterFallback from "../../assets/no-poster.png";
@@ -14,6 +15,7 @@ import { MiniSpinner } from "../avata/Avata";
 import "./style.scss";
 
 const Carousel = ({ data, loading, endpoint, title }) => {
+  const { isAr } = useLanguage();
   const carouselContainer = useRef();
   const { url, genres } = useSelector((state) => state.home);
   const navigate = useNavigate();
@@ -21,16 +23,16 @@ const Carousel = ({ data, loading, endpoint, title }) => {
   const { isSaved: isWatchLater, toggle: toggleWatchLater } = useWatchLater();
   const [loadingFavMap, setLoadingFavMap] = useState({});
 
-  const navigation = (dir) => {
+  const navigation = (direction) => {
     const container = carouselContainer.current;
     if (!container) return;
-    const scrollAmount =
-      dir === "left"
-        ? container.scrollLeft - (container.offsetWidth - 100)
-        : container.scrollLeft + (container.offsetWidth - 100);
+    const step = container.offsetWidth - 100;
+    const factor = isAr
+      ? (direction === "prev" ? step : -step)
+      : (direction === "prev" ? -step : step);
 
-    container.scrollTo({
-      left: scrollAmount,
+    container.scrollBy({
+      left: factor,
       behavior: "smooth",
     });
   };
@@ -84,17 +86,17 @@ const Carousel = ({ data, loading, endpoint, title }) => {
           <div className="carouselControls">
             <button
               className="carouselNavBtn"
-              onClick={() => navigation("left")}
+              onClick={() => navigation("prev")}
               aria-label="Previous items"
             >
-              PREV
+              {isAr ? "السابق" : "PREV"}
             </button>
             <button
               className="carouselNavBtn"
-              onClick={() => navigation("right")}
+              onClick={() => navigation("next")}
               aria-label="Next items"
             >
-              NEXT
+              {isAr ? "التالي" : "NEXT"}
             </button>
           </div>
         </div>

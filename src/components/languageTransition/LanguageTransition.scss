@@ -1,0 +1,236 @@
+// src/components/languageTransition/LanguageTransition.scss
+
+.languageTransitionOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  animation: overlayFadeIn 0.14s ease-out forwards;
+
+  .cinematicBackdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+      circle at center,
+      rgba(2, 12, 27, 0.75) 0%,
+      rgba(2, 12, 27, 0.94) 75%
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* Anamorphic cinema light streak sweep */
+  .anamorphicBeam {
+    position: absolute;
+    top: 50%;
+    left: -100%;
+    width: 300%;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(248, 158, 0, 0.3) 30%,
+      rgba(218, 47, 104, 0.8) 50%,
+      rgba(248, 158, 0, 0.3) 70%,
+      transparent 100%
+    );
+    box-shadow: 0 0 25px rgba(248, 158, 0, 0.6), 0 0 60px rgba(218, 47, 104, 0.4);
+    transform: translateY(-50%);
+    animation: beamSweep 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  /* Central Floating Card */
+  .transitionPillCard {
+    position: relative;
+    background: rgba(4, 21, 45, 0.85);
+    border: 1px solid rgba(248, 158, 0, 0.35);
+    border-radius: 20px;
+    padding: 24px 38px 20px;
+    min-width: 270px;
+    max-width: 90vw;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7),
+      0 0 30px rgba(248, 158, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    animation: pillPop 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    overflow: hidden;
+
+    .pulseRing {
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(
+        circle at center,
+        rgba(248, 158, 0, 0.1) 0%,
+        transparent 60%
+      );
+      pointer-events: none;
+      animation: pulseGlow 0.48s ease infinite;
+    }
+
+    .pillHeader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+
+      .modeTag {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: var(--orange, #f89e00);
+        text-transform: uppercase;
+      }
+
+      .pulseDot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #00ff88;
+        box-shadow: 0 0 8px #00ff88;
+        animation: blink 0.6s infinite ease-in-out;
+      }
+    }
+
+    .pillBody {
+      .targetLanguageTitle {
+        font-size: 26px;
+        font-weight: 900;
+        color: #ffffff;
+        margin: 0 0 6px 0;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 14px rgba(248, 158, 0, 0.4);
+      }
+
+      .transitionStatusText {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0;
+        font-weight: 500;
+      }
+    }
+
+    /* Laser Progress Track */
+    .laserProgressTrack {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+
+      .laserProgressFill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #f89e00, #da2f68);
+        box-shadow: 0 0 10px #f89e00;
+        animation: fillProgress 0.46s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+    }
+  }
+
+  &.to-ar {
+    .targetLanguageTitle {
+      font-family: var(--font-ar, "Cairo", sans-serif);
+    }
+  }
+
+  &.to-en {
+    .targetLanguageTitle {
+      font-family: var(--font-en, "Inter", sans-serif);
+    }
+  }
+}
+
+/* Animations */
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes beamSweep {
+  0% {
+    transform: translateY(-50%) translateX(-40%);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50%) translateX(40%);
+    opacity: 0.3;
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.02) translateY(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes fillProgress {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+/* Global body transition smoothing */
+body.lang-switching {
+  cursor: wait !important;
+  user-select: none !important;
+
+  * {
+    pointer-events: none !important;
+  }
+}

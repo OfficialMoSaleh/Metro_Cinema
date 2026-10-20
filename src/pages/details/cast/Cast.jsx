@@ -7,8 +7,10 @@ import "./style.scss";
 import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
 import Img from "../../../components/lazyLoadImage/img";
 import avatar from "../../../assets/avatar.png";
+import { useLanguage } from "../../../context/LanguageContext";
 
 const Cast = ({ data, loading }) => {
+  const { t } = useLanguage();
   const { url } = useSelector((state) => state.home);
   const navigate = useNavigate();
 
@@ -24,7 +26,7 @@ const Cast = ({ data, loading }) => {
   return (
     <div className="castSection">
       <ContentWrapper>
-        <div className="sectionHeading">Top Cast</div>
+        <div className="sectionHeading">{t("detailsTopCast", "Top Cast")}</div>
         {!loading ? (
           <div className="listItems">
             {data?.map((item) => {

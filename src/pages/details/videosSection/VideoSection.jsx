@@ -6,8 +6,10 @@ import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
 import VideoPopup from "../../../components/videoPopup/VideoPopup";
 import Img from "../../../components/lazyLoadImage/img";
 import {PlayIcon} from "../Playbtn";
+import { useLanguage } from "../../../context/LanguageContext";
 
 const VideosSection = ({data, loading}) => {
+  const { t } = useLanguage();
   const [show, setShow] = useState(false);
   const [videoId, setVideoId] = useState(null);
 
@@ -24,7 +26,7 @@ const VideosSection = ({data, loading}) => {
   return (
     <div className="videosSection">
       <ContentWrapper>
-        <div className="sectionHeading">Official Videos</div>
+        <div className="sectionHeading">{t("detailsOfficialVideos", "Official Videos")}</div>
         {!loading ? (
           <div className="videos">
             {data?.results?.map((video) => (

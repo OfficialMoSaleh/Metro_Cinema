@@ -1,0 +1,490 @@
+@import "../../../mixins.scss";
+
+.shareModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(10px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeInOverlay 0.25s ease forwards;
+}
+
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.shareModalCard {
+  background: rgba(10, 25, 48, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(248, 158, 0, 0.15);
+  animation: scaleUpCard 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  display: flex;
+  flex-direction: column;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+  }
+}
+
+@keyframes scaleUpCard {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modalHeader {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  .headerLeft {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .modalBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(248, 158, 0, 0.15);
+      padding: 3px 10px;
+      border-radius: 6px;
+      width: fit-content;
+
+      .arBadgePart {
+        font-family: var(--font-ar);
+        color: var(--orange);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .badgeDot {
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 10px;
+      }
+
+      .enBadgePart {
+        font-family: var(--font-en);
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    .modalTitle {
+      font-size: 18px;
+      color: #fff;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      @include ellipsis(1);
+
+      .titleArLabel {
+        font-family: var(--font-ar);
+        font-weight: 700;
+        color: var(--orange);
+        font-size: 16px;
+      }
+
+      .titleMainText {
+        font-family: var(--font-en);
+        font-weight: 700;
+      }
+    }
+  }
+
+  .closeBtn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.75);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .closeAr {
+      font-family: var(--font-ar);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .closeEn {
+      font-family: var(--font-en);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      opacity: 0.7;
+    }
+
+    &:hover {
+      background: rgba(218, 47, 104, 0.2);
+      border-color: #da2f68;
+      color: #fff;
+    }
+  }
+}
+
+.modalBody {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* SECTION 1: QR CODE */
+.qrSection {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+
+  @include md {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .qrWrapper {
+    position: relative;
+    padding: 8px;
+    background: #020c1b;
+    border: 1px solid rgba(248, 158, 0, 0.4);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    flex-shrink: 0;
+
+    .qrImage {
+      width: 140px;
+      height: 140px;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .qrBadge {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gradient);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+  }
+
+  .qrInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .infoBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+      margin: 0 auto;
+
+      @include md {
+        margin: 0;
+      }
+
+      .arPart {
+        font-family: var(--font-ar);
+        color: #10b981;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .enPart {
+        font-family: var(--font-en);
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    .qrTitle {
+      font-family: var(--font-ar);
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+
+    .qrDesc {
+      font-family: var(--font-ar);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .subNote {
+      font-family: var(--font-en);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-top: 4px;
+    }
+  }
+}
+
+/* SECTION 2: COPY LINK */
+.copyLinkSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .sectionLabelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .labelAr {
+      font-family: var(--font-ar);
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .labelEn {
+      font-family: var(--font-en);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  .copyInputRow {
+    display: flex;
+    gap: 8px;
+
+    .urlInput {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      outline: none;
+      transition: all 0.2s ease;
+
+      &:focus {
+        border-color: var(--orange);
+      }
+    }
+
+    .copyBtn {
+      background: var(--gradient);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      padding: 0 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      .btnAr {
+        font-family: var(--font-ar);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .btnEn {
+        font-family: var(--font-en);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        opacity: 0.85;
+      }
+
+      &:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(218, 47, 104, 0.4);
+      }
+
+      &.copied {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+      }
+    }
+  }
+}
+
+/* SECTION 3: SOCIAL SHARE */
+.socialShareSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .sectionLabelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .labelAr {
+      font-family: var(--font-ar);
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .labelEn {
+      font-family: var(--font-en);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  .socialButtonsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+
+    @include md {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .socialShareBtn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      .btnAr {
+        font-family: var(--font-ar);
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      .btnEn {
+        font-family: var(--font-en);
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.55);
+        letter-spacing: 0.5px;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        .btnEn { color: rgba(255, 255, 255, 0.9); }
+      }
+
+      &.whatsapp {
+        border-color: rgba(37, 211, 102, 0.3);
+        &:hover {
+          background: rgba(37, 211, 102, 0.15);
+          border-color: #25d366;
+          box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+      }
+
+      &.telegram {
+        border-color: rgba(0, 136, 204, 0.3);
+        &:hover {
+          background: rgba(0, 136, 204, 0.15);
+          border-color: #0088cc;
+          box-shadow: 0 4px 15px rgba(0, 136, 204, 0.3);
+        }
+      }
+
+      &.twitter {
+        border-color: rgba(29, 161, 242, 0.3);
+        &:hover {
+          background: rgba(29, 161, 242, 0.15);
+          border-color: #1da1f2;
+          box-shadow: 0 4px 15px rgba(29, 161, 242, 0.3);
+        }
+      }
+
+      &.facebook {
+        border-color: rgba(24, 119, 242, 0.3);
+        &:hover {
+          background: rgba(24, 119, 242, 0.15);
+          border-color: #1877f2;
+          box-shadow: 0 4px 15px rgba(24, 119, 242, 0.3);
+        }
+      }
+
+      &.native {
+        border-color: rgba(248, 158, 0, 0.3);
+        grid-column: span 2;
+
+        @include md {
+          grid-column: span 4;
+        }
+
+        &:hover {
+          background: rgba(248, 158, 0, 0.15);
+          border-color: var(--orange);
+          box-shadow: 0 4px 15px rgba(248, 158, 0, 0.3);
+        }
+      }
+    }
+  }
+}

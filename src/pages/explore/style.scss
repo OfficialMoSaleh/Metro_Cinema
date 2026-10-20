@@ -64,6 +64,8 @@
 
   /* Modern Organized Filter Deck */
   .filterDeck {
+    position: relative;
+    z-index: 100;
     background: rgba(22, 24, 38, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
@@ -292,5 +294,108 @@
     border: 1px dashed rgba(255, 255, 255, 0.1);
     border-radius: 16px;
     margin: 20px 0;
+  }
+}
+
+/* React Select Portal Menu - Top Level Dropdown */
+.react-select__menu-portal {
+  z-index: 999999 !important;
+
+  .react-select__menu {
+    background: #111422;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+
+    .react-select__menu-list {
+      padding: 6px;
+      max-height: 240px;
+
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+      }
+
+      .react-select__option {
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.85);
+        padding: 9px 12px;
+        border-radius: 6px;
+        margin-bottom: 2px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        background: transparent;
+
+        &:hover,
+        &--is-focused {
+          background: rgba(218, 47, 104, 0.2);
+          color: #ffffff;
+        }
+
+        &--is-selected {
+          background: var(--pink, #da2f68) !important;
+          color: #ffffff !important;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}
+
+/* RTL Adjustments for React Select */
+body.lang-ar {
+  .explorePage {
+    .filterDeck {
+      .filterItem {
+        .filterLabel {
+          text-align: right;
+          font-family: var(--font-ar);
+        }
+      }
+    }
+  }
+
+  .react-select-container,
+  .react-select__menu-portal {
+    direction: rtl;
+    text-align: right;
+    font-family: var(--font-ar);
+
+    .react-select__control {
+      .react-select__value-container {
+        text-align: right;
+
+        .react-select__placeholder,
+        .react-select__single-value {
+          text-align: right;
+          font-family: var(--font-ar);
+        }
+
+        .react-select__multi-value {
+          margin: 2px 0 2px 6px;
+
+          .react-select__multi-value__label {
+            font-family: var(--font-ar);
+          }
+        }
+      }
+    }
+
+    .react-select__menu {
+      .react-select__menu-list {
+        .react-select__option {
+          text-align: right;
+          font-family: var(--font-ar);
+        }
+      }
+    }
   }
 }

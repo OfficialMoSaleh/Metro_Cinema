@@ -1,7 +1,7 @@
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
-  line-height: 1;
+  line-height: 1.4;
   font-weight: 500;
 
   font-synthesis: none;
@@ -9,6 +9,9 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+
+  --font-ar: 'Cairo', 'Inter', system-ui, sans-serif;
+  --font-en: 'Inter', system-ui, sans-serif;
 
   --black: #04152d;
   --black2: #041226;
@@ -21,6 +24,40 @@
   --gradient2: linear-gradient(68.37deg, #271900 0.99%, #ff0000 100%);
 }
 
+/* Distinctive Arabic Typography Utilities */
+.arText, .arabicText, [lang="ar"] {
+  font-family: var(--font-ar);
+  direction: rtl;
+  text-align: right;
+  letter-spacing: 0;
+}
+
+.enText, .englishText {
+  font-family: var(--font-en);
+  direction: ltr;
+}
+
+.bilingualPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  direction: ltr;
+
+  .ar {
+    font-family: var(--font-ar);
+    font-weight: 700;
+    direction: rtl;
+  }
+
+  .en {
+    font-family: var(--font-en);
+    font-size: 0.85em;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+  }
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -29,6 +66,53 @@
 
 body {
   background-color: var(--black);
+
+  &.lang-ar {
+    font-family: var(--font-ar);
+    direction: rtl;
+  }
+
+  &.lang-en {
+    font-family: var(--font-en);
+    direction: ltr;
+  }
+}
+
+/* View Transitions API smoothing for creative language switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
+  animation-name: fadeScaleOut;
+}
+
+::view-transition-new(root) {
+  animation-name: fadeScaleIn;
+}
+
+@keyframes fadeScaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes fadeScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 ::-webkit-scrollbar {

@@ -12,13 +12,16 @@ import Cookies from "js-cookie";
 import { app } from "../../firebase";
 import toast from "react-hot-toast";
 import { useFavorites } from "../../context/FavoritesContext";
+import { useLanguage } from "../../context/LanguageContext";
 import useFetch from "../../hooks/useFetch";
 import Img from "../../components/lazyLoadImage/img";
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
 import { MiniSpinner } from "../../components/avata/Avata";
+import SEO from "../../components/seo/SEO";
 import "./style.scss";
 
 const Login = () => {
+  const { isAr } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -64,11 +67,19 @@ const Login = () => {
       Cookies.set("authToken", token, { expires: 7 });
       Cookies.set("userName", user.displayName || user.email.split("@")[0], { expires: 7 });
       Cookies.set("userEmail", user.email, { expires: 7 });
-      toast.success(`Welcome back, ${user.displayName || "User"}!`);
+      toast.success(
+        isAr
+          ? `مرحباً بعودتك، ${user.displayName || "صديقنا"}!`
+          : `Welcome back, ${user.displayName || "User"}!`
+      );
       await loadFavorites();
       navigate("/");
     } catch (err) {
-      setError("Invalid email or password. Please try again.");
+      setError(
+        isAr
+          ? "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى."
+          : "Invalid email or password. Please try again."
+      );
     } finally {
       setEmailLoading(false);
     }
@@ -87,10 +98,18 @@ const Login = () => {
       Cookies.set("userName", user.displayName || "User", { expires: 7 });
       Cookies.set("userEmail", user.email, { expires: 7 });
 
-      toast.success(`Welcome, ${user.displayName || "User"}!`);
+      toast.success(
+        isAr
+          ? `أهلاً بك، ${user.displayName || "صديقنا"}!`
+          : `Welcome, ${user.displayName || "User"}!`
+      );
       navigate("/");
     } catch (err) {
-      setError(err.message || "Failed to sign in with Google");
+      setError(
+        isAr
+          ? "فشل تسجيل الدخول عبر Google. يرجى المحاولة لاحقاً."
+          : (err.message || "Failed to sign in with Google")
+      );
     } finally {
       setGoogleLoading(false);
     }
@@ -98,6 +117,15 @@ const Login = () => {
 
   return (
     <div className="authPage loginPage">
+      <SEO
+        title={isAr ? "تسجيل الدخول - مترو سينما" : "Sign In - Metro Cinema"}
+        description={
+          isAr
+            ? "سجّل الدخول إلى حسابك على مترو سينما لمتابعة أفلامك ومسلسلاتك المفضلة."
+            : "Sign in to your Metro Cinema account to access your favorites and watchlist."
+        }
+        url="/login"
+      />
       {!loading && background && (
         <div className="backdrop-img">
           <Img src={background} />
@@ -109,15 +137,19 @@ const Login = () => {
         <div className="authContainer">
           <div className="authHeader">
             <span className="authBadge">METRO CINEMA</span>
-            <h1 className="authTitle">Welcome Back</h1>
-            <p className="authSubtitle">Sign in to access your cinema watchlist and favorites</p>
+            <h1 className="authTitle">{isAr ? "مرحباً بعودتك" : "Welcome Back"}</h1>
+            <p className="authSubtitle">
+              {isAr
+                ? "سجّل الدخول للوصول إلى قائمتك وسجل المشاهدة الخاص بك"
+                : "Sign in to access your cinema watchlist and favorites"}
+            </p>
           </div>
 
           {error && <div className="authError">{error}</div>}
 
           <form onSubmit={handleEmailLogin} className="authForm">
             <div className="formGroup">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">{isAr ? "البريد الإلكتروني" : "Email Address"}</label>
               <input
                 type="email"
                 id="email"
@@ -130,9 +162,9 @@ const Login = () => {
 
             <div className="formGroup">
               <div className="labelRow">
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">{isAr ? "كلمة المرور" : "Password"}</label>
                 <Link to="/forgot-password" className="forgotLink">
-                  Forgot?
+                  {isAr ? "نسيت كلمة المرور؟" : "Forgot?"}
                 </Link>
               </div>
               <div className="passwordWrapper">
@@ -141,7 +173,7 @@ const Login = () => {
                   id="password"
                   value={password}
                   autoComplete="current-password"
-                  placeholder="Enter your password"
+                  placeholder={isAr ? "أدخل كلمة المرور" : "Enter your password"}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
@@ -150,7 +182,9 @@ const Login = () => {
                   className="passwordToggleText"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? "HIDE" : "SHOW"}
+                  {showPassword
+                    ? isAr ? "إخفاء" : "HIDE"
+                    : isAr ? "إظهار" : "SHOW"}
                 </button>
               </div>
             </div>
@@ -160,12 +194,12 @@ const Login = () => {
               className="authSubmitBtn"
               disabled={emailLoading || googleLoading}
             >
-              {emailLoading ? <MiniSpinner /> : "Sign In"}
+              {emailLoading ? <MiniSpinner /> : (isAr ? "تسجيل الدخول" : "Sign In")}
             </button>
           </form>
 
           <div className="divider">
-            <span>OR</span>
+            <span>{isAr ? "أو" : "OR"}</span>
           </div>
 
           <button
@@ -173,12 +207,13 @@ const Login = () => {
             className="authGoogleBtn"
             disabled={emailLoading || googleLoading}
           >
-            {googleLoading ? <MiniSpinner /> : "Continue with Google"}
+            {googleLoading ? <MiniSpinner /> : (isAr ? "المتابعة باستخدام Google" : "Continue with Google")}
           </button>
 
           <div className="authFooter">
             <p>
-              Don't have an account? <Link to="/register">Create Account</Link>
+              {isAr ? "ليس لديك حساب؟ " : "Don't have an account? "}
+              <Link to="/register">{isAr ? "إنشاء حساب جديد" : "Create Account"}</Link>
             </p>
           </div>
         </div>

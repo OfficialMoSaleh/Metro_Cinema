@@ -1,13 +1,14 @@
 import React, { useState } from "react";
-
+import { useLanguage } from "../../context/LanguageContext";
 import "./style.scss";
 
 const SwitchTabs = ({ data, onTabChange }) => {
+    const { isAr } = useLanguage();
     const [selectedTab, setSelectedTab] = useState(0);
-    const [left, setLeft] = useState(0);
+    const [offset, setOffset] = useState(0);
 
     const activeTab = (tab, index) => {
-        setLeft(index * 100);
+        setOffset(index * 100);
         setTimeout(() => {
             setSelectedTab(index);
         }, 300);
@@ -28,7 +29,10 @@ const SwitchTabs = ({ data, onTabChange }) => {
                         {tab}
                     </span>
                 ))}
-                <span className="movingBg" style={{ left }} />
+                <span
+                    className="movingBg"
+                    style={isAr ? { right: `${selectedTab * 100}px`, left: "auto" } : { left: `${selectedTab * 100}px` }}
+                />
             </div>
         </div>
     );

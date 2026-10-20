@@ -16,9 +16,12 @@ import { useSelector } from "react-redux";
 import useFetch from "../../hooks/useFetch";
 import Img from "../../components/lazyLoadImage/img";
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
+import { useLanguage } from "../../context/LanguageContext";
+import SEO from "../../components/seo/SEO";
 import "./style.scss";
 
 const Register = () => {
+  const { isAr } = useLanguage();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -77,10 +80,14 @@ const Register = () => {
       Cookies.set("userName", displayName || "User", { expires: 7 });
       Cookies.set("userEmail", email, { expires: 7 });
 
-      toast.success("Account created successfully!");
+      toast.success(isAr ? "تم إنشاء الحساب بنجاح!" : "Account created successfully!");
       navigate("/");
     } catch (err) {
-      setError(err.message || "Failed to create account. Please check your data.");
+      setError(
+        isAr
+          ? "فشل إنشاء الحساب. يرجى التأكد من صحة البيانات."
+          : (err.message || "Failed to create account. Please check your data.")
+      );
     } finally {
       setEmailLoading(false);
     }
@@ -99,10 +106,18 @@ const Register = () => {
       Cookies.set("userName", user.displayName || "User", { expires: 7 });
       Cookies.set("userEmail", user.email, { expires: 7 });
 
-      toast.success(`Welcome, ${user.displayName || "User"}!`);
+      toast.success(
+        isAr
+          ? `أهلاً بك، ${user.displayName || "صديقنا"}!`
+          : `Welcome, ${user.displayName || "User"}!`
+      );
       navigate("/");
     } catch (err) {
-      setError(err.message || "Google sign-up failed");
+      setError(
+        isAr
+          ? "فشل التسجيل عبر Google"
+          : (err.message || "Google sign-up failed")
+      );
     } finally {
       setGoogleLoading(false);
     }
@@ -110,6 +125,15 @@ const Register = () => {
 
   return (
     <div className="authPage registerPage">
+      <SEO
+        title={isAr ? "إنشاء حساب جديد - مترو سينما" : "Create Account - Metro Cinema"}
+        description={
+          isAr
+            ? "انضم لمترو سينما للاستمتاع بمشاهدة الأفلام والمسلسلات بجودة عالية وسيرفرات فائقة السرعة."
+            : "Join Metro Cinema to stream movies and series with high speed and Arabic subtitles."
+        }
+        url="/register"
+      />
       {!loading && background && (
         <div className="backdrop-img">
           <Img src={background} />
@@ -120,22 +144,28 @@ const Register = () => {
       <ContentWrapper>
         <div className="authContainer">
           <div className="authHeader">
-            <span className="authBadge">JOIN METRO CINEMA</span>
-            <h1 className="authTitle">Create Account</h1>
-            <p className="authSubtitle">Join us to discover movies and track your watchlist</p>
+            <span className="authBadge">
+              {isAr ? "انضم إلى مترو سينما" : "JOIN METRO CINEMA"}
+            </span>
+            <h1 className="authTitle">{isAr ? "إنشاء حساب جديد" : "Create Account"}</h1>
+            <p className="authSubtitle">
+              {isAr
+                ? "انضم إلينا لاكتشاف أحدث الأفلام وحفظ قائمة مشاهداتك"
+                : "Join us to discover movies and track your watchlist"}
+            </p>
           </div>
 
           {error && <div className="authError">{error}</div>}
 
           <form onSubmit={handleEmailSignUp} className="authForm">
             <div className="formGroup">
-              <label>Full Name</label>
+              <label>{isAr ? "الاسم بالكامل" : "Full Name"}</label>
               <div className="nameRow">
                 <input
                   type="text"
                   id="firstName"
                   value={formData.firstName}
-                  placeholder="First name"
+                  placeholder={isAr ? "الاسم الأول" : "First name"}
                   onChange={handleChange}
                   required
                 />
@@ -143,7 +173,7 @@ const Register = () => {
                   type="text"
                   id="lastName"
                   value={formData.lastName}
-                  placeholder="Last name"
+                  placeholder={isAr ? "اسم العائلة" : "Last name"}
                   onChange={handleChange}
                   required
                 />
@@ -151,7 +181,7 @@ const Register = () => {
             </div>
 
             <div className="formGroup">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">{isAr ? "البريد الإلكتروني" : "Email Address"}</label>
               <input
                 type="email"
                 id="email"
@@ -163,14 +193,14 @@ const Register = () => {
             </div>
 
             <div className="formGroup">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">{isAr ? "كلمة المرور" : "Password"}</label>
               <div className="passwordWrapper">
                 <input
                   type={showPassword ? "text" : "password"}
                   id="password"
                   value={formData.password}
                   autoComplete="new-password"
-                  placeholder="Create a strong password"
+                  placeholder={isAr ? "أنشئ كلمة مرور قوية" : "Create a strong password"}
                   onChange={handleChange}
                   required
                 />
@@ -179,7 +209,9 @@ const Register = () => {
                   className="passwordToggleText"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? "HIDE" : "SHOW"}
+                  {showPassword
+                    ? isAr ? "إخفاء" : "HIDE"
+                    : isAr ? "إظهار" : "SHOW"}
                 </button>
               </div>
             </div>
@@ -189,12 +221,12 @@ const Register = () => {
               className="authSubmitBtn"
               disabled={emailLoading || googleLoading}
             >
-              {emailLoading ? <MiniSpinner /> : "Sign Up"}
+              {emailLoading ? <MiniSpinner /> : (isAr ? "إنشاء الحساب" : "Sign Up")}
             </button>
           </form>
 
           <div className="divider">
-            <span>OR</span>
+            <span>{isAr ? "أو" : "OR"}</span>
           </div>
 
           <button
@@ -202,12 +234,13 @@ const Register = () => {
             className="authGoogleBtn"
             disabled={emailLoading || googleLoading}
           >
-            {googleLoading ? <MiniSpinner /> : "Continue with Google"}
+            {googleLoading ? <MiniSpinner /> : (isAr ? "المتابعة باستخدام Google" : "Continue with Google")}
           </button>
 
           <div className="authFooter">
             <p>
-              Already have an account? <Link to="/login">Sign In</Link>
+              {isAr ? "لديك حساب بالفعل؟ " : "Already have an account? "}
+              <Link to="/login">{isAr ? "تسجيل الدخول" : "Sign In"}</Link>
             </p>
           </div>
         </div>

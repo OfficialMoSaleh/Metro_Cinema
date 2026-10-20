@@ -171,6 +171,12 @@
       }
     }
 
+    .langItem {
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+    }
+
     .out {
       margin-left: 8px;
 
@@ -209,13 +215,27 @@
     }
   }
 
-  .mobileMenuToggle {
+  .mobileControls {
     display: flex;
     align-items: center;
+    gap: 8px;
 
     @include md {
       display: none;
     }
+
+    .mobileLangSwitcher {
+      padding: 2px 5px;
+      .langBtn {
+        padding: 2px 7px;
+        font-size: 11px;
+      }
+    }
+  }
+
+  .mobileMenuToggle {
+    display: flex;
+    align-items: center;
 
     .mobileToggleBtn {
       background: rgba(255, 255, 255, 0.08);
@@ -279,6 +299,19 @@
     }
   }
 
+  .searchBackdrop {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    width: 100vw;
+    height: calc(100vh - 68px);
+    background: rgba(2, 12, 27, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 98;
+    animation: fadeIn 0.25s ease forwards;
+  }
+
   .searchBar {
     width: 100%;
     background: rgba(4, 21, 45, 0.98);
@@ -286,6 +319,7 @@
     position: absolute;
     top: 68px;
     left: 0;
+    z-index: 102;
     backdrop-filter: blur(25px);
     display: flex;
     flex-direction: column;

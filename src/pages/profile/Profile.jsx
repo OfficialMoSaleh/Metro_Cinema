@@ -19,11 +19,14 @@ import {
 } from "../../utils/watchHistory";
 import { useFavorites } from "../../context/FavoritesContext";
 import { useWatchLater } from "../../utils/watchLater";
+import { useLanguage } from "../../context/LanguageContext";
+import SEO from "../../components/seo/SEO";
 import "./Profile.scss";
 
 dayjs.extend(relativeTime);
 
 const Profile = () => {
+  const { isAr } = useLanguage();
   const navigate = useNavigate();
   const auth = getAuth(app);
   const { url } = useSelector((state) => state.home);
@@ -44,7 +47,7 @@ const Profile = () => {
       return;
     }
     setHistory(getWatchHistory());
-  }, [token]);
+  }, [token, navigate]);
 
   const handleLogout = async () => {
     try {
@@ -52,10 +55,10 @@ const Profile = () => {
       Cookies.remove("authToken");
       Cookies.remove("userName");
       Cookies.remove("userEmail");
-      toast.success("Logged out successfully");
+      toast.success(isAr ? "تم تسجيل الخروج بنجاح" : "Logged out successfully");
       navigate("/login");
     } catch (err) {
-      toast.error("Error logging out");
+      toast.error(isAr ? "حدث خطأ أثناء تسجيل الخروج" : "Error logging out");
     }
   };
 
@@ -72,23 +75,26 @@ const Profile = () => {
       Cookies.set("userName", newDisplayName.trim(), { expires: 7 });
       setUserName(newDisplayName.trim());
       setIsEditingName(false);
-      toast.success("Name updated successfully!");
+      toast.success(isAr ? "تم تحديث الاسم بنجاح!" : "Name updated successfully!");
     } catch (err) {
-      toast.error("Failed to update name");
+      toast.error(isAr ? "فشل تحديث الاسم" : "Failed to update name");
     }
   };
 
   const handleRemoveHistoryItem = (id, mediaType) => {
     const updated = removeWatchHistoryItem(id, mediaType);
     setHistory(updated);
-    toast.success("Removed from watch history");
+    toast.success(isAr ? "تم الحذف من سجل المشاهدة" : "Removed from watch history");
   };
 
   const handleClearAllHistory = () => {
-    if (window.confirm("Are you sure you want to clear your entire watch history?")) {
+    const confirmMsg = isAr
+      ? "هل أنت متأكد من رغبتك في مسح كامل سجل المشاهدة؟"
+      : "Are you sure you want to clear your entire watch history?";
+    if (window.confirm(confirmMsg)) {
       clearWatchHistory();
       setHistory([]);
-      toast.success("Watch history cleared");
+      toast.success(isAr ? "تم مسح سجل المشاهدة" : "Watch history cleared");
     }
   };
 
@@ -103,6 +109,15 @@ const Profile = () => {
 
   return (
     <div className="profilePage">
+      <SEO
+        title={isAr ? `حسابي - ${userName}` : `My Profile - ${userName}`}
+        description={
+          isAr
+            ? "الملف الشخصي وسجل المشاهدة وقوائم السينما على مترو سينما."
+            : "User profile, streaming history and saved cinema lists on Metro Cinema."
+        }
+        url="/profile"
+      />
       <ContentWrapper>
         <div className="profileWrapper">
           {/* User Profile Card */}
@@ -113,8 +128,10 @@ const Profile = () => {
 
             <div className="profileDetails">
               <div className="badgeRow">
-                <span className="memberBadge">METRO CINEMA VIP</span>
-                <span className="statusDot">ACTIVE</span>
+                <span className="memberBadge">
+                  {isAr ? "عضوية مترو سينما VIP" : "METRO CINEMA VIP"}
+                </span>
+                <span className="statusDot">{isAr ? "نشط" : "ACTIVE"}</span>
               </div>
 
               {!isEditingName ? (
@@ -124,7 +141,7 @@ const Profile = () => {
                     className="editBtn"
                     onClick={() => setIsEditingName(true)}
                   >
-                    Edit Name
+                    {isAr ? "تعديل الاسم" : "Edit Name"}
                   </button>
                 </div>
               ) : (
@@ -133,11 +150,11 @@ const Profile = () => {
                     type="text"
                     value={newDisplayName}
                     onChange={(e) => setNewDisplayName(e.target.value)}
-                    placeholder="Enter display name"
+                    placeholder={isAr ? "أدخل الاسم المعروض" : "Enter display name"}
                     autoFocus
                   />
                   <button type="submit" className="saveBtn">
-                    Save
+                    {isAr ? "حفظ" : "Save"}
                   </button>
                   <button
                     type="button"
@@ -147,7 +164,7 @@ const Profile = () => {
                       setNewDisplayName(userName);
                     }}
                   >
-                    Cancel
+                    {isAr ? "إلغاء" : "Cancel"}
                   </button>
                 </form>
               )}
@@ -157,7 +174,7 @@ const Profile = () => {
 
             <div className="profileActions">
               <button className="logoutBtn" onClick={handleLogout}>
-                Logout
+                {isAr ? "تسجيل الخروج" : "Logout"}
               </button>
             </div>
           </div>
@@ -165,35 +182,43 @@ const Profile = () => {
           {/* Quick Stats Grid */}
           <div className="statsGrid">
             <div className="statCard">
-              <span className="statLabel">RECENTLY WATCHED</span>
+              <span className="statLabel">{isAr ? "سجل المشاهدة" : "RECENTLY WATCHED"}</span>
               <span className="statValue">{history.length}</span>
-              <span className="statHint">Movies & Series Streams</span>
+              <span className="statHint">
+                {isAr ? "أفلام ومسلسلات تمت مشاهدتها" : "Movies & Series Streams"}
+              </span>
             </div>
 
             <div
               className="statCard clickable"
               onClick={() => navigate("/wishlist")}
             >
-              <span className="statLabel">MY WISHLIST</span>
+              <span className="statLabel">{isAr ? "قائمتي المفضلة" : "MY WISHLIST"}</span>
               <span className="statValue">
                 {Object.keys(favorites || {}).length}
               </span>
-              <span className="statHint">Saved Favorites</span>
+              <span className="statHint">
+                {isAr ? "أعمال محفوظة" : "Saved Favorites"}
+              </span>
             </div>
 
             <div
               className="statCard clickable"
               onClick={() => navigate("/watch-later")}
             >
-              <span className="statLabel">WATCH LATER</span>
+              <span className="statLabel">{isAr ? "المشاهدة لاحقاً" : "WATCH LATER"}</span>
               <span className="statValue">{watchLaterCount}</span>
-              <span className="statHint">Queued Titles</span>
+              <span className="statHint">
+                {isAr ? "أعمال في الانتظار" : "Queued Titles"}
+              </span>
             </div>
 
             <div className="statCard">
-              <span className="statLabel">MEMBERSHIP TIER</span>
-              <span className="statValue">Unlimited</span>
-              <span className="statHint">Full High-Speed Access</span>
+              <span className="statLabel">{isAr ? "نوع العضوية" : "MEMBERSHIP TIER"}</span>
+              <span className="statValue">{isAr ? "غير محدود VIP" : "Unlimited"}</span>
+              <span className="statHint">
+                {isAr ? "وصول كامل وفائق السرعة" : "Full High-Speed Access"}
+              </span>
             </div>
           </div>
 
@@ -201,9 +226,13 @@ const Profile = () => {
           <div className="historySection">
             <div className="historyHeader">
               <div className="titleGroup">
-                <h2 className="historyTitle">Recently Watched</h2>
+                <h2 className="historyTitle">
+                  {isAr ? "شوهد مؤخراً" : "Recently Watched"}
+                </h2>
                 <span className="historyCount">
-                  {history.length} {history.length === 1 ? "title" : "titles"}
+                  {isAr
+                    ? `${history.length} ${history.length === 1 ? "عمل" : "أعمال"}`
+                    : `${history.length} ${history.length === 1 ? "title" : "titles"}`}
                 </span>
               </div>
 
@@ -212,7 +241,7 @@ const Profile = () => {
                   className="clearHistoryBtn"
                   onClick={handleClearAllHistory}
                 >
-                  Clear History
+                  {isAr ? "مسح السجل" : "Clear History"}
                 </button>
               )}
             </div>
@@ -236,11 +265,13 @@ const Profile = () => {
                           {item.mediaType === "tv"
                             ? item.season
                               ? `TV S${item.season}:E${item.episode}`
-                              : "TV SHOW"
-                            : "MOVIE"}
+                              : isAr ? "مسلسل" : "TV SHOW"
+                            : isAr ? "فيلم" : "MOVIE"}
                         </span>
                         <div className="resumeOverlay">
-                          <span className="resumeText">RESUME</span>
+                          <span className="resumeText">
+                            {isAr ? "متابعة" : "RESUME"}
+                          </span>
                         </div>
                       </div>
 
@@ -260,7 +291,7 @@ const Profile = () => {
                               navigate(`/${item.mediaType}/${item.id}`);
                             }}
                           >
-                            Watch
+                            {isAr ? "مشاهدة" : "Watch"}
                           </button>
                           <button
                             className="cardActionBtn remove"
@@ -269,7 +300,7 @@ const Profile = () => {
                               handleRemoveHistoryItem(item.id, item.mediaType);
                             }}
                           >
-                            Remove
+                            {isAr ? "حذف" : "Remove"}
                           </button>
                         </div>
                       </div>
@@ -279,15 +310,17 @@ const Profile = () => {
               </div>
             ) : (
               <div className="emptyHistory">
-                <h3>No watch history yet</h3>
+                <h3>{isAr ? "لا يوجد سجل مشاهدة بعد" : "No watch history yet"}</h3>
                 <p>
-                  Start watching movies or TV series and your streaming activity will appear here so you can pick up right where you left off.
+                  {isAr
+                    ? "ابدأ بمشاهدة الأفلام والمسلسلات وسيجري تتبع نشاطك هنا لتتمكن من المتابعة فوراً."
+                    : "Start watching movies or TV series and your streaming activity will appear here so you can pick up right where you left off."}
                 </p>
                 <button
                   className="exploreBtn"
                   onClick={() => navigate("/explore/movie")}
                 >
-                  Explore Trending Movies
+                  {isAr ? "استكشف الأفلام الشائعة" : "Explore Trending Movies"}
                 </button>
               </div>
             )}

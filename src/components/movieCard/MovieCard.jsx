@@ -6,29 +6,35 @@ import Cookies from "js-cookie";
 import toast from "react-hot-toast";
 import { useFavorites } from "../../context/FavoritesContext";
 import { useWatchLater } from "../../utils/watchLater";
+import { useLanguage } from "../../context/LanguageContext";
 import Img from "../lazyLoadImage/img";
 import PosterFallback from "../../assets/no-poster.png";
 import { MiniSpinner } from "../avata/Avata";
 import "./style.scss";
 
 const MovieCard = ({ data, fromSearch, mediaType }) => {
+  const { isAr } = useLanguage();
   const { url, genres } = useSelector((state) => state.home);
   const navigate = useNavigate();
   const { favorites, toggleFavorite } = useFavorites();
   const { isSaved: isWatchLater, toggle: toggleWatchLater } = useWatchLater();
   const [isLoadingFav, setIsLoadingFav] = useState(false);
 
-  const posterUrl = data.poster_path
+  const posterUrl = data?.poster_path
     ? url.poster + data.poster_path
     : PosterFallback;
 
-  const targetMediaType = data.media_type || mediaType || "movie";
+  const targetMediaType = data?.media_type || mediaType || "movie";
 
   const handleCardClick = (e) => {
     e.stopPropagation();
     const token = Cookies.get("authToken");
     if (!token) {
-      toast.error("Please login to view details and stream");
+      toast.error(
+        isAr
+          ? "يرجى تسجيل الدخول للمشاهدة"
+          : "Please login to view details and stream"
+      );
       navigate("/login");
       return;
     }
@@ -39,7 +45,11 @@ const MovieCard = ({ data, fromSearch, mediaType }) => {
     e.stopPropagation();
     const token = Cookies.get("authToken");
     if (!token) {
-      toast.error("Please login to save to favorites");
+      toast.error(
+        isAr
+          ? "يرجى تسجيل الدخول لحفظ الفيلم في المفضلة"
+          : "Please login to save to favorites"
+      );
       navigate("/login");
       return;
     }
@@ -54,13 +64,17 @@ const MovieCard = ({ data, fromSearch, mediaType }) => {
     }
   };
 
-  const isInLater = isWatchLater(data.id);
+  const isInLater = data?.id ? isWatchLater(data.id) : false;
 
   const handleWatchLaterClick = (e) => {
     e.stopPropagation();
     const token = Cookies.get("authToken");
     if (!token) {
-      toast.error("Please login to save to Watch Later");
+      toast.error(
+        isAr
+          ? "يرجى تسجيل الدخول للحفظ في المشاهدة لاحقاً"
+          : "Please login to save to Watch Later"
+      );
       navigate("/login");
       return;
     }
@@ -75,12 +89,27 @@ const MovieCard = ({ data, fromSearch, mediaType }) => {
     });
   };
 
+  if (!data) return null;
+
   const isFavorite = !!favorites[data.id];
   const rating = data.vote_average ? data.vote_average.toFixed(1) : null;
   const releaseYear = data.release_date || data.first_air_date
     ? dayjs(data.release_date || data.first_air_date).format("YYYY")
     : null;
-  const firstGenre = data.genre_ids?.[0] && genres?.[data.genre_ids[0]]?.name;
+  const rawGenre = data.genre_ids?.[0] ? genres?.[data.genre_ids[0]]?.name : null;
+  const genreId = data.genre_ids?.[0];
+  const GENRE_MAP = {
+    28: "أكشن", 12: "مغامرة", 16: "أنمي", 35: "كوميديا", 80: "جريمة",
+    99: "وثائقي", 18: "دراما", 10751: "عائلي", 14: "فانتازيا", 36: "تاريخي",
+    27: "رعب", 10402: "موسيقي", 9648: "غموض", 10749: "رومانسي", 878: "خيال علمي",
+    10770: "تلفزيوني", 53: "إثارة", 10752: "حرب", 37: "ويسترن",
+    10759: "أكشن ومغامرات", 10762: "أطفال", 10765: "خيال وفانتازيا"
+  };
+  const firstGenre = rawGenre
+    ? isAr
+      ? (GENRE_MAP[genreId] || rawGenre)
+      : rawGenre
+    : null;
 
   return (
     <div className="movieCard" onClick={handleCardClick}>
@@ -93,7 +122,9 @@ const MovieCard = ({ data, fromSearch, mediaType }) => {
             <span className="ratingBadge">{rating}</span>
           )}
           <span className="typeBadge">
-            {targetMediaType === "tv" ? "TV" : "MOVIE"}
+            {targetMediaType === "tv"
+              ? isAr ? "مسلسل" : "TV"
+              : isAr ? "فيلم" : "MOVIE"}
           </span>
         </div>
 
@@ -103,7 +134,7 @@ const MovieCard = ({ data, fromSearch, mediaType }) => {
             className="quickWatchBtn"
             onClick={handleCardClick}
           >
-            STREAM NOW
+            {isAr ? "شاهد الآن" : "STREAM NOW"}
           </button>
 
           <div className="quickActionsRow">
@@ -111,22 +142,38 @@ const MovieCard = ({ data, fromSearch, mediaType }) => {
               className={`actionTextBtn fav ${isFavorite ? "active" : ""}`}
               onClick={handleFavoriteClick}
               disabled={isLoadingFav}
-              title={isFavorite ? "Remove from Wishlist" : "Save to Wishlist"}
+              title={
+                isAr
+                  ? isFavorite ? "إزالة من المفضلة" : "إضافة للمفضلة"
+                  : isFavorite ? "Remove from Wishlist" : "Save to Wishlist"
+              }
             >
-              {isLoadingFav ? <MiniSpinner /> : isFavorite ? "SAVED" : "+ WISH"}
+              {isLoadingFav ? (
+                <MiniSpinner />
+              ) : isFavorite ? (
+                isAr ? "محفوظ" : "SAVED"
+              ) : (
+                isAr ? "+ المفضلة" : "+ WISH"
+              )}
             </button>
             <button
               className={`actionTextBtn later ${isInLater ? "active" : ""}`}
               onClick={handleWatchLaterClick}
-              title={isInLater ? "Remove from Watch Later" : "Add to Watch Later"}
+              title={
+                isAr
+                  ? isInLater ? "إزالة من المشاهدة لاحقاً" : "إضافة للمشاهدة لاحقاً"
+                  : isInLater ? "Remove from Watch Later" : "Add to Watch Later"
+              }
             >
-              {isInLater ? "QUEUED" : "+ LATER"}
+              {isInLater
+                ? isAr ? "في القائمة" : "QUEUED"
+                : isAr ? "+ لاحقاً" : "+ LATER"}
             </button>
             <button
               className="actionTextBtn details"
               onClick={handleCardClick}
             >
-              INFO
+              {isAr ? "تفاصيل" : "INFO"}
             </button>
           </div>
         </div>

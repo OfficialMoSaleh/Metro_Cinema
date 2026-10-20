@@ -1,0 +1,195 @@
+@import "../../../mixins.scss";
+
+.metroPreloader {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #030712;
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.fadeOut {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .ambientGlow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    opacity: 0.35;
+    animation: ambientFloat 8s infinite alternate ease-in-out;
+
+    &.primaryGlow {
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, #da2f68 0%, rgba(218, 47, 104, 0) 70%);
+      top: 20%;
+      left: 30%;
+    }
+
+    &.secondaryGlow {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #04c5e6 0%, rgba(4, 197, 230, 0) 70%);
+      bottom: 20%;
+      right: 30%;
+      animation-delay: -4s;
+    }
+  }
+
+  .preloaderContent {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 90%;
+    max-width: 420px;
+  }
+
+  .logoWrapper {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .pulseRing {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(218, 47, 104, 0.4);
+      animation: pulseExpand 2.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+
+      &.ringOne {
+        animation-delay: 0s;
+      }
+
+      &.ringTwo {
+        border-color: rgba(4, 197, 230, 0.3);
+        animation-delay: 1.2s;
+      }
+    }
+
+    .brandLogo {
+      width: 100px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 20px rgba(218, 47, 104, 0.6));
+      animation: logoBreathe 3s infinite ease-in-out;
+    }
+  }
+
+  .brandTitles {
+    margin-bottom: 28px;
+
+    .brandName {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin: 0 0 6px;
+      background: linear-gradient(98.37deg, #f89e00 0.99%, #da2f68 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      font-family: var(--font-ar);
+
+      @include md {
+        font-size: 30px;
+      }
+    }
+
+    .brandTagline {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.75);
+      font-family: var(--font-ar);
+    }
+  }
+
+  .progressTrack {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 12px;
+
+    .progressBar {
+      height: 100%;
+      background: linear-gradient(90deg, #04c5e6 0%, #da2f68 50%, #f89e00 100%);
+      border-radius: 4px;
+      transition: width 0.4s ease-out;
+      box-shadow: 0 0 12px rgba(218, 47, 104, 0.7);
+    }
+  }
+
+  .statusRow {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    .statusText {
+      color: rgba(255, 255, 255, 0.5);
+      text-transform: uppercase;
+    }
+
+    .progressPercent {
+      color: #04c5e6;
+      font-family: monospace;
+      font-size: 12px;
+    }
+  }
+}
+
+@keyframes pulseExpand {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes logoBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 16px rgba(218, 47, 104, 0.5));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 28px rgba(248, 158, 0, 0.8));
+  }
+}
+
+@keyframes ambientFloat {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(30px, -20px) scale(1.15);
+  }
+}

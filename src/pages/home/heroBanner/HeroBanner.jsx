@@ -5,8 +5,10 @@ import "./style.scss";
 import useFetch from "../../../hooks/useFetch";
 import Img from "../../../components/lazyLoadImage/img";
 import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
+import { useLanguage } from "../../../context/LanguageContext";
 
 const HeroBanner = () => {
+  const { t } = useLanguage();
   const [background, setBackground] = useState("");
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -46,18 +48,20 @@ const HeroBanner = () => {
       <div className="opacity-layer"></div>
       <ContentWrapper>
         <div className="heroBannerContent">
-          <span className="title">Welcome.</span>
+          <span className="title">{t("heroTitle", "Welcome.")}</span>
           <span className="subTitle">
-            Millions of movies, TV shows and people to discover. Explore now.
+            {t("heroSubtitle", "Millions of movies, TV shows and people to discover. Explore now.")}
           </span>
           <div className="searchInput">
             <input
               type="text"
-              placeholder="Search for a movie or tv show...."
+              placeholder={t("heroSearchPlaceholder", "Search for a movie or tv show....")}
               onChange={(e) => setQuery(e.target.value)}
               onKeyUp={searchQueryHandler}
             />
-            <button>Search</button>
+            <button onClick={() => query.trim() && navigate(`/search/${query.trim()}`)}>
+              {t("heroSearchBtn", "Search")}
+            </button>
           </div>
         </div>
       </ContentWrapper>

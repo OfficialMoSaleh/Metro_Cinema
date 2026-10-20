@@ -1,0 +1,19 @@
+# Robots.txt for Metro Cinema
+User-agent: *
+Allow: /
+Allow: /movie/*
+Allow: /tv/*
+Allow: /explore/*
+Allow: /person/*
+Allow: /search/*
+
+# Protect User Private Account Pages
+Disallow: /profile
+Disallow: /wishlist
+Disallow: /watch-later
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+
+# Search Engines Sitemap
+Sitemap: https://metrocin.vercel.app/sitemap.xml

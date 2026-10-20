@@ -9,9 +9,12 @@ import { useSelector } from "react-redux";
 import useFetch from "../../hooks/useFetch";
 import Img from "../../components/lazyLoadImage/img";
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
+import { useLanguage } from "../../context/LanguageContext";
+import SEO from "../../components/seo/SEO";
 import "./style.scss";
 
 const ForgotPassword = () => {
+  const { isAr } = useLanguage();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -44,15 +47,24 @@ const ForgotPassword = () => {
 
     try {
       await sendPasswordResetEmail(auth, email);
-      setSuccess("Password reset email sent! Please check your inbox.");
-      toast.success("Password reset email sent successfully!");
+      const successMsg = isAr
+        ? "تم إرسال رابط إعادة تعيين كلمة المرور! يرجى فحص بريدك الإلكتروني."
+        : "Password reset email sent! Please check your inbox.";
+      setSuccess(successMsg);
+      toast.success(
+        isAr ? "تم إرسال الرابط بنجاح!" : "Password reset email sent successfully!"
+      );
 
       setTimeout(() => {
         navigate("/login");
       }, 3000);
     } catch (err) {
-      setError(err.message || "Failed to send reset email");
-      toast.error("Failed to send reset email");
+      setError(
+        isAr
+          ? "تعذر إرسال رابط إعادة تعيين كلمة المرور. تأكد من صحة البريد."
+          : (err.message || "Failed to send reset email")
+      );
+      toast.error(isAr ? "فشل إرسال رابط التعيين" : "Failed to send reset email");
     } finally {
       setLoading(false);
     }
@@ -60,6 +72,15 @@ const ForgotPassword = () => {
 
   return (
     <div className="authPage forgotPasswordPage">
+      <SEO
+        title={isAr ? "استعادة كلمة المرور - مترو سينما" : "Reset Password - Metro Cinema"}
+        description={
+          isAr
+            ? "استعد كلمة المرور لحسابك على مترو سينما بسهولة وسرعة."
+            : "Reset your password for Metro Cinema account quickly and easily."
+        }
+        url="/forgot-password"
+      />
       {!bgLoading && background && (
         <div className="backdrop-img">
           <Img src={background} />
@@ -70,10 +91,16 @@ const ForgotPassword = () => {
       <ContentWrapper>
         <div className="authContainer">
           <div className="authHeader">
-            <span className="authBadge">ACCOUNT RECOVERY</span>
-            <h1 className="authTitle">Reset Password</h1>
+            <span className="authBadge">
+              {isAr ? "استعادة الحساب" : "ACCOUNT RECOVERY"}
+            </span>
+            <h1 className="authTitle">
+              {isAr ? "إعادة تعيين كلمة المرور" : "Reset Password"}
+            </h1>
             <p className="authSubtitle">
-              Enter your email and we'll send you a link to reset your password
+              {isAr
+                ? "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور"
+                : "Enter your email and we'll send you a link to reset your password"}
             </p>
           </div>
 
@@ -86,7 +113,7 @@ const ForgotPassword = () => {
 
           <form onSubmit={handleResetPassword} className="authForm">
             <div className="formGroup">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">{isAr ? "البريد الإلكتروني" : "Email Address"}</label>
               <input
                 type="email"
                 id="email"
@@ -102,16 +129,18 @@ const ForgotPassword = () => {
               className="authSubmitBtn"
               disabled={loading}
             >
-              {loading ? <MiniSpinner /> : "Send Reset Link"}
+              {loading ? <MiniSpinner /> : (isAr ? "إرسال رابط التعيين" : "Send Reset Link")}
             </button>
           </form>
 
           <div className="authFooter">
             <p>
-              Remember your password? <Link to="/login">Sign In</Link>
+              {isAr ? "تذكرت كلمة المرور؟ " : "Remember your password? "}
+              <Link to="/login">{isAr ? "تسجيل الدخول" : "Sign In"}</Link>
             </p>
             <p>
-              Don't have an account? <Link to="/register">Create Account</Link>
+              {isAr ? "ليس لديك حساب؟ " : "Don't have an account? "}
+              <Link to="/register">{isAr ? "إنشاء حساب جديد" : "Create Account"}</Link>
             </p>
           </div>
         </div>

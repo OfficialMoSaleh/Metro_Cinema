@@ -1,41 +1,44 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import ContentWrapper from "../contentWrapper/ContentWrapper";
+import { useLanguage } from "../../context/LanguageContext";
 import "./style.scss";
 
 const Footer = () => {
+  const { t, isAr } = useLanguage();
+
   return (
     <footer className="footer">
       <ContentWrapper>
         <div className="footerTop">
           <div className="footerBrand">
-            <span className="brandBadge">METRO CINEMA</span>
+            <span className="brandBadge">{t("brandName", "METRO CINEMA")}</span>
             <p className="brandDesc">
-              Your ultimate streaming destination for discovering trending movies, binge-worthy TV series, and tracking your personal cinema watchlist with high-speed streaming playback.
+              {t("footerDesc", "Your ultimate streaming destination for discovering trending movies, binge-worthy TV series, and tracking your personal cinema watchlist with high-speed streaming playback.")}
             </p>
           </div>
 
           <div className="footerNav">
             <div className="footerCol">
-              <h4>Explore</h4>
+              <h4>{t("footerExplore", "Explore")}</h4>
               <ul>
-                <li><Link to="/explore/movie">Movies</Link></li>
-                <li><Link to="/explore/tv">TV Shows</Link></li>
-                <li><Link to="/">Trending Now</Link></li>
+                <li><Link to="/explore/movie">{t("navMovies", "Movies")}</Link></li>
+                <li><Link to="/explore/tv">{t("navTV", "TV Shows")}</Link></li>
+                <li><Link to="/">{t("sectionTrending", "Trending Now")}</Link></li>
               </ul>
             </div>
 
             <div className="footerCol">
-              <h4>My Space</h4>
+              <h4>{t("footerMySpace", "My Space")}</h4>
               <ul>
-                <li><Link to="/wishlist">My Wishlist</Link></li>
-                <li><Link to="/profile">Profile & History</Link></li>
-                <li><Link to="/login">Account Access</Link></li>
+                <li><Link to="/wishlist">{t("navWishlist", "My Wishlist")}</Link></li>
+                <li><Link to="/profile">{t("navProfile", "Profile & History")}</Link></li>
+                <li><Link to="/login">{t("navLogin", "Account Access")}</Link></li>
               </ul>
             </div>
 
             <div className="footerCol">
-              <h4>Connect</h4>
+              <h4>{t("footerConnect", "Connect")}</h4>
               <div className="socialTextPills">
                 <a href="https://github.com" target="_blank" rel="noreferrer" className="pill">
                   GITHUB
@@ -53,12 +56,12 @@ const Footer = () => {
 
         <div className="footerBottom">
           <p className="copyText">
-            &copy; 2026 <strong>Metro Cinema</strong>. Designed & Developed by Mohamed Saleh. All rights reserved.
+            &copy; 2026 <strong>Metro Cinema</strong>. {t("footerDesignedBy", "Designed & Developed by Mohamed Saleh")}. {t("footerCopyright", "All rights reserved.")}
           </p>
           <div className="legalLinks">
-            <span>Terms of Service</span>
+            <span>{t("footerTerms", "Terms of Service")}</span>
             <span>&bull;</span>
-            <span>Privacy Policy</span>
+            <span>{t("footerPrivacy", "Privacy Policy")}</span>
             <span>&bull;</span>
             <span>DMCA</span>
           </div>

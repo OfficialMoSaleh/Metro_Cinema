@@ -1,17 +1,28 @@
-# Metro_App
+# Metro Cinema
 
-- Knowing the latest series and movies on international platforms and knowing everything about them.
+Browse the latest movies and series on international platforms, with full details from TMDB and Google sign-in.
 
-## Topics
-- Vite
-- React,
-- axios
-- Redux 
-- SCSS.
-- firebase
-- google auth
+**Live demo:** https://metrocin.vercel.app/
 
-# Link
-https://metrocin.vercel.app/
+## Features
 
-![preview img](/Prev_Img.png)
+- Latest movies and series with details
+- Google sign-in through Firebase
+
+## Tech stack
+
+React · Vite · Redux Toolkit · SCSS · Axios · Firebase
+
+## Run locally
+
+```bash
+git clone https://github.com/OfficialMoSaleh/Metro_Cinema.git
+cd Metro_Cinema
+npm install
+cp .env.example .env   # add VITE_APP_TMDB_TOKEN
+npm run dev
+```
+
+## Author
+
+Muhammad Saleh · [Portfolio](https://www.muhammadsaleh.site) · [LinkedIn](https://www.linkedin.com/in/muhammadmahfouz/)
